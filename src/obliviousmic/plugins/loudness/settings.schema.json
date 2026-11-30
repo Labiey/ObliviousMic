@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "target_lufs": {
+      "type": "number",
+      "default": -18.0,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": -100,
+      "maximum": 0,
+      "unit": "LUFS"
+    },
+    "momentary_window_ms": {
+      "type": "number",
+      "default": 400.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": 0.01,
+      "maximum": 10000,
+      "unit": "ms"
+    },
+    "short_term_window_ms": {
+      "type": "number",
+      "default": 3000.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": 0.01,
+      "maximum": 10000,
+      "unit": "ms"
+    },
+    "min_gain_db": {
+      "type": "number",
+      "default": -6.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": -60,
+      "maximum": 0,
+      "unit": "dB"
+    },
+    "max_gain_db": {
+      "type": "number",
+      "default": 12.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 60,
+      "unit": "dB"
+    },
+    "dead_zone_lu": {
+      "type": "number",
+      "default": 1.0,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 10000,
+      "unit": "LU"
+    },
+    "gate_enabled": {
+      "type": "boolean",
+      "default": true,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false
+    },
+    "gate_absolute_lufs": {
+      "type": "number",
+      "default": -50.0,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": -100,
+      "maximum": 0,
+      "unit": "LUFS"
+    },
+    "gate_margin_lu": {
+      "type": "number",
+      "default": 10.0,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 10000,
+      "unit": "LU"
+    },
+    "gate_input_dbfs": {
+      "type": "number",
+      "default": -55.0,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": -100,
+      "maximum": 0,
+      "unit": "dB"
+    },
+    "gain_up_rate_db_per_sec": {
+      "type": "number",
+      "default": 3.0,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 10000,
+      "unit": "dB"
+    },
+    "gain_down_rate_db_per_sec": {
+      "type": "number",
+      "default": 15.0,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 10000,
+      "unit": "dB"
+    },
+    "silence_hold_ms": {
+      "type": "number",
+      "default": 1000.0,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 10000,
+      "unit": "ms"
+    },
+    "silence_gain_decay_enabled": {
+      "type": "boolean",
+      "default": true,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false
+    },
+    "silence_gain_decay_rate_db_per_sec": {
+      "type": "number",
+      "default": 0.5,
+      "apply_policy": "hot",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 10000,
+      "unit": "dB"
+    },
+    "limiter_enabled": {
+      "type": "boolean",
+      "default": true,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false
+    },
+    "lookahead_ms": {
+      "type": "number",
+      "default": 0.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 100,
+      "unit": "ms"
+    },
+    "peak_ceiling_dbfs": {
+      "type": "number",
+      "default": -1.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": -100,
+      "maximum": 0,
+      "unit": "dB"
+    },
+    "limiter_attack_ms": {
+      "type": "number",
+      "default": 1.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 10000,
+      "unit": "ms"
+    },
+    "limiter_release_ms": {
+      "type": "number",
+      "default": 50.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": 0,
+      "maximum": 10000,
+      "unit": "ms"
+    },
+    "control_hop_ms": {
+      "type": "number",
+      "default": 10.0,
+      "apply_policy": "reprepare",
+      "private": false,
+      "secret": false,
+      "minimum": 0.01,
+      "maximum": 10000,
+      "unit": "ms"
+    }
+  }
+}

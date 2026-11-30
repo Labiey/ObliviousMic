@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "gain": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2,
+      "default": 1,
+      "apply_policy": "hot"
+    },
+    "block": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 160,
+      "apply_policy": "reprepare"
+    }
+  }
+}

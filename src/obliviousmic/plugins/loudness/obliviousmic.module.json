@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "package_type": "module",
+  "installation": {"direct": false},
+  "name": null,
+  "author": null,
+  "license": "Apache-2.0",
+  "repository": null,
+  "framework": {
+    "min": "0.3.0rc1",
+    "max_exclusive": "1.0.0"
+  },
+  "platforms": [
+    "any"
+  ],
+  "architectures": [
+    "any"
+  ],
+  "module_id": "org.obliviousmic.loudness",
+  "module_version": "1.0.0",
+  "api": {
+    "min": "1.0",
+    "max_exclusive": "2.0"
+  },
+  "runtime": {
+    "kind": "python",
+    "entrypoint": "obliviousmic.plugins.loudness.runtime:LoudnessModule"
+  },
+  "ports": {
+    "inputs": [
+      {
+        "id": "audio",
+        "kind": "audio",
+        "sample_rates": {
+          "min": 8000,
+          "max": 192000
+        },
+        "channels": [
+          1
+        ],
+        "sample_format": "f32_interleaved"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "audio",
+        "kind": "audio",
+        "sample_rates": {
+          "min": 8000,
+          "max": 192000
+        },
+        "channels": [
+          1
+        ],
+        "sample_format": "f32_interleaved"
+      }
+    ]
+  },
+  "processing": {
+    "minimum_block_frames": 1,
+    "preferred_block_frames": 160,
+    "maximum_block_frames": 65536,
+    "realtime_capable": true,
+    "offline_capable": true,
+    "stateful": true,
+    "concurrent_process_calls": false,
+    "max_tail_frames": 19200,
+    "max_flush_calls": 1,
+    "latency_mode": "reported_on_prepare"
+  },
+  "settings_schema": "settings.schema.json",
+  "actions_schema": "actions.schema.json",
+  "permissions": [],
+  "resources": {
+    "model_assets": []
+  },
+  "dependencies": [
+    "scipy>=1.10,<2"
+  ]
+}

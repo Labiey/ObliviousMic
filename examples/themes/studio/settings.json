@@ -1,0 +1,34 @@
+{
+  "groups": [{
+    "id": "studio",
+    "label": {"zh-CN": "工作室主题专属设置", "en": "Studio-specific settings", "ja": "スタジオ専用設定"},
+    "fields": [
+      {
+        "id": "studio_panel_opacity",
+        "label": {"zh-CN": "卡片不透明度", "en": "Panel opacity", "ja": "パネルの不透明度"},
+        "type": "number", "variable": "--om-studio-panel-opacity",
+        "default": 0.96, "minimum": 0.3, "maximum": 1, "step": 0.01
+      },
+      {
+        "id": "studio_shadow",
+        "label": {"zh-CN": "卡片阴影", "en": "Card shadow", "ja": "カードの影"},
+        "type": "select", "variable": "--om-studio-shadow", "default": "0 8px 24px #17364d12",
+        "options": [
+          {"value": "none", "label": {"zh-CN": "无阴影", "en": "None", "ja": "なし"}},
+          {"value": "0 8px 24px #17364d12", "label": {"zh-CN": "轻阴影", "en": "Subtle", "ja": "控えめ"}},
+          {"value": "0 12px 32px #17364d30", "label": {"zh-CN": "明显阴影", "en": "Pronounced", "ja": "強め"}}
+        ]
+      },
+      {
+        "id": "studio_caption",
+        "label": {"zh-CN": "侧栏副标题", "en": "Sidebar caption", "ja": "サイドバーのサブタイトル"},
+        "type": "text", "variable": "--om-studio-caption", "default": "LOCAL AUDIO STUDIO"
+      },
+      {
+        "id": "studio_decoration",
+        "label": {"zh-CN": "页眉强调线", "en": "Header accent line", "ja": "ヘッダーのアクセント線"},
+        "type": "toggle", "variable": "--om-studio-decoration", "default": true
+      }
+    ]
+  }]
+}

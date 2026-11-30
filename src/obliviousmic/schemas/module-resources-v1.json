@@ -1,0 +1,77 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "module_id",
+      "source_model_id",
+      "license",
+      "source_url",
+      "redistribution",
+      "auto_download"
+    ],
+    "properties": {
+      "bundled_path": {
+        "type": "string",
+        "pattern": "^models/[A-Za-z0-9_./-]+$"
+      },
+      "license_file": {
+        "type": "string",
+        "pattern": "^licenses/[A-Za-z0-9_./-]+$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "module_id": {
+        "type": "string"
+      },
+      "source_model_id": {
+        "type": "string"
+      },
+      "license": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source_url": {
+        "type": "string",
+        "minLength": 1
+      },
+      "download_url": {
+        "type": "string"
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "bytes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483648
+      },
+      "redistribution": {
+        "enum": [
+          "allowed",
+          "unresolved",
+          "prohibited"
+        ]
+      },
+      "auto_download": {
+        "type": "boolean"
+      },
+      "local_import": {
+        "type": "boolean"
+      },
+      "format": {
+        "enum": [
+          "onnx",
+          "binary",
+          "json",
+          "text"
+        ]
+      }
+    }
+  }
+}

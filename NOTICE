@@ -1,0 +1,9 @@
+ObliviousMic framework and basic audio modules.
+Copyright 2026 Labiey and contributors.
+
+Third-party licenses
+The built WebUI includes React, React DOM, XYFlow, Lucide and their bundled
+dependencies. Their copyright notices and license texts accompany the WebUI
+in THIRD_PARTY_LICENSES.txt (frontend/public/THIRD_PARTY_LICENSES.txt in
+the source tree). Python runtime dependencies carry their licenses in
+their own packages.

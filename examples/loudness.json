@@ -1,0 +1,15 @@
+{
+  "graph_schema": 1,
+  "graph_id": "loudness_offline",
+  "revision": 1,
+  "nodes": [
+    {"id": "source", "type": "core.source"},
+    {"id": "loudness", "type": "org.obliviousmic.loudness", "settings": {"target_lufs": -18}},
+    {"id": "sink", "type": "core.sink"}
+  ],
+  "edges": [
+    {"from": "source.audio", "to": "loudness.audio"},
+    {"from": "loudness.audio", "to": "sink.audio"}
+  ],
+  "failure_policy": "stop_route"
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "package_type": "theme",
+  "name": "ObliviousMic Daylight",
+  "author": "ObliviousMic contributors",
+  "license": "Apache-2.0",
+  "repository": null,
+  "framework": {
+    "min": "0.3.0rc1",
+    "max_exclusive": "1.0.0"
+  },
+  "platforms": [
+    "any"
+  ],
+  "architectures": [
+    "any"
+  ],
+  "theme_api": 1,
+  "id": "obmic-day",
+  "version": "1.2.0",
+  "style": "style.css",
+  "mode": "light",
+  "preview": "assets/preview.jpg",
+  "display_names": {
+    "zh-CN": "日间主题",
+    "en": "Daylight theme",
+    "ja": "日中テーマ"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "package_type": "theme",
+  "name": "Studio Example",
+  "author": "ObliviousMic contributors",
+  "license": "Apache-2.0",
+  "repository": null,
+  "framework": {
+    "min": "0.3.0rc1",
+    "max_exclusive": "1.0.0"
+  },
+  "platforms": [
+    "any"
+  ],
+  "architectures": [
+    "any"
+  ],
+  "theme_api": 1,
+  "id": "studio-example",
+  "version": "1.0.0",
+  "display_names": {
+    "zh-CN": "工作室 · 示例主题",
+    "en": "Studio · Example Theme",
+    "ja": "スタジオ · サンプルテーマ"
+  },
+  "description": "Light studio theme with configurable panel opacity, card shadows and sidebar caption.",
+  "style": "style.css",
+  "mode": "light",
+  "settings": "settings.json"
+}

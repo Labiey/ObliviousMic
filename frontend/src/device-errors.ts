@@ -1,0 +1,57 @@
+import { moduleErrorKey } from "./module-errors";
+
+const deviceErrors: Record<string, string> = {
+  device_routes_busy: "deviceRoutesBusy",
+  device_bindings_changed: "deviceBindingsChanged",
+  device_selection_required: "deviceSelectionRequired",
+  device_unavailable: "audioDeviceUnavailable",
+  device_ambiguous: "deviceAmbiguous",
+  device_disconnected: "deviceDisconnected",
+  device_refresh_busy: "refreshAudioDevicesStopHint",
+  device_refresh_failed: "refreshAudioDevicesFailed",
+  soundboard_audio_unavailable: "soundboardAudioUnavailable",
+  soundboard_hotkey_unavailable: "soundboardHotkeyUnavailable",
+  soundboard_shortcut_conflict: "soundboardShortcutConflict",
+  soundboard_duplicate_source: "soundboardDuplicateSource",
+  soundboard_playback_failed: "soundboardPlaybackFailed",
+  soundboard_callback_failed: "soundboardCallbackFailed",
+  app_audio_callback_failed: "applicationAudioCallbackFailed",
+  app_audio_requires_windows: "applicationAudioRequiresWindows",
+  app_audio_list_failed: "applicationAudioListFailed",
+  app_audio_application_required: "applicationAudioRequired",
+  app_audio_application_missing: "applicationAudioMissing",
+  app_audio_application_ambiguous: "applicationAudioAmbiguous",
+  app_audio_feedback_target: "applicationAudioFeedback",
+  app_audio_open_failed: "applicationAudioOpenFailed",
+  app_audio_open_timeout: "applicationAudioOpenTimeout",
+  app_audio_disconnected: "applicationAudioDisconnected",
+  device_open_timeout: "deviceOpenTimeout",
+  device_open_failed: "deviceOpenFailed",
+  device_start_failed: "deviceStartFailed",
+  device_stop_failed: "deviceCloseFailed",
+  audio_worker_still_stopping: "audioWorkerStillStopping",
+  windows_audio_com_failed: "deviceComFailed",
+  output_prefill_timeout: "devicePrefillTimeout",
+  output_latency_exceeded: "deviceLatencyExceeded",
+  file_cleanup_failed: "endpointFileCleanupFailed",
+  graph_changed_or_failed: "endpointGraphFailed",
+  graph_execution_failed: "runtimeFailureGraph",
+  module_deadline_exceeded: "runtimeFailureDeadline",
+  port_contract_mismatch: "portContractMismatch",
+  metadata_schema_mismatch: "metadataPacketMismatch",
+  async_backpressure: "runtimeFailureBackpressure",
+  node_inbox_overflow: "runtimeFailureInbox",
+  merge_alignment_overflow: "runtimeFailureMergeOverflow",
+  merge_alignment_mismatch: "runtimeFailureMergeMismatch",
+  gate_audio_overflow: "runtimeFailureGateOverflow",
+  capture_buffer_overflow: "runtimeFailureCaptureOverflow",
+  playback_buffer_overflow: "runtimeFailurePlaybackOverflow",
+  capture_timeline_gap: "runtimeFailureCaptureGap",
+  "use named endpoint device controls for this graph": "useNamedDeviceControls",
+};
+
+export function deviceErrorKey(value: string): string | undefined {
+  if (Object.hasOwn(deviceErrors, value)) return deviceErrors[value];
+  const code = Object.keys(deviceErrors).find((key) => value.includes(key));
+  return code ? deviceErrors[code] : (moduleErrorKey(value) ?? undefined);
+}

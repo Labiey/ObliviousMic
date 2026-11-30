@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ObliviousMic · 运行诊断</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/health-assets/health.css" />
+    <script src="/health-assets/health.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <a href="/" class="brand">ObliviousMic</a>
+          <h1 data-label="title">运行诊断</h1>
+        </div>
+        <div class="actions">
+          <button id="refresh" type="button" data-label="refresh">刷新</button>
+          <button id="copy" type="button" data-label="copy" hidden>
+            复制诊断摘要
+          </button>
+        </div>
+      </header>
+
+      <nav>
+        <a id="status-tab" href="/health" data-label="current">当前状态</a>
+        <a id="logs-tab" href="/health?view=logs" data-label="history"
+          >历史日志</a
+        >
+      </nav>
+
+      <p id="message" role="status" data-label="loading">正在读取诊断信息</p>
+      <form id="auth" class="panel" hidden>
+        <label for="token" data-label="token">访问令牌</label>
+        <div class="actions">
+          <input id="token" type="password" autocomplete="off" required />
+          <button type="submit" data-label="signIn">连接</button>
+        </div>
+      </form>
+
+      <div id="status" hidden>
+        <section id="failure-panel" class="panel failure" hidden>
+          <h2 data-label="failure">最近一次故障</h2>
+          <dl id="failure"></dl>
+        </section>
+        <div class="overview">
+          <section class="panel">
+            <h2 data-label="connection">服务连接</h2>
+            <dl id="connection"></dl>
+          </section>
+          <section class="panel">
+            <h2 data-label="graph">当前处理图</h2>
+            <dl id="graph"></dl>
+          </section>
+        </div>
+        <section id="endpoints-panel" class="panel">
+          <h2 data-label="endpoints">设备与缓冲</h2>
+          <div id="endpoints"></div>
+        </section>
+        <section id="merge-warnings-panel" class="panel" hidden>
+          <h2 data-label="mergeWarnings">混音告警</h2>
+          <div id="merge-warnings"></div>
+        </section>
+        <section id="modules-panel" class="panel">
+          <h2 data-label="modules">图中模块</h2>
+          <div id="modules"></div>
+          <ul id="startup-errors" class="errors" hidden></ul>
+        </section>
+        <section class="panel">
+          <h2 data-label="storage">数据与日志</h2>
+          <dl id="storage"></dl>
+        </section>
+      </div>
+
+      <section id="history" class="panel" aria-labelledby="logs-tab" hidden>
+        <div id="log-tools" class="actions" hidden>
+          <label for="log-select" data-label="logFile">启动日志</label>
+          <select id="log-select"></select>
+          <a id="full-log" target="_blank" rel="noreferrer" data-label="fullLog"
+            >打开完整日志</a
+          >
+        </div>
+        <p id="log-note" role="status"></p>
+        <pre id="log-content" tabindex="0" hidden></pre>
+      </section>
+    </main>
+  </body>
+</html>

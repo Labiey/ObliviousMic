@@ -1,0 +1,181 @@
+:root {
+  --om-color-scheme: light;
+  --om-c-0002: #61452c12;
+  --om-background: #f5eddf;
+  --om-c-111b15: #f0e6d6;
+  --om-sidebar: #fbf5e9;
+  --om-c-121c17: #fffdf8;
+  --om-on-accent: #ffffff;
+  --om-panel: #fffcf5;
+  --om-c-15201a: #fffcf5;
+  --om-c-192d20: #f8efdf;
+  --om-surface: #f8efdf;
+  --om-c-1c2c22: #f4ead8;
+  --om-c-1d2d23: #fffdf8;
+  --om-c-1d3324: #eff3e4;
+  --om-c-1f3025: #f5ebda;
+  --om-c-20392b: #eee2cc;
+  --om-c-203d30: #fffdf8;
+  --om-c-22392e: #efdfc6;
+  --om-c-223c30: #f4e9d6;
+  --om-c-23382c: #f3e7d4;
+  --om-c-24362e: #eee0cb;
+  --om-c-25382b: #e5d7be;
+  --om-c-25392b: #dfcfb6;
+  --om-c-28372e: #dfcfb6;
+  --om-c-29382f: #ddcbae;
+  --om-c-293a31: #efdfc7;
+  --om-c-2a3a31: #dfcfb6;
+  --om-c-2b3a31: #ddcbae;
+  --om-c-2b3c30: #ddcbae;
+  --om-c-2c3d32: #dfcfb6;
+  --om-c-2d3e32: #ddcbae;
+  --om-c-2d4232: #ccb796;
+  --om-c-2e4434: #ccb796;
+  --om-c-304b37: #ccb796;
+  --om-c-33251f: #fff0e9;
+  --om-c-344e3b: #c6af8f;
+  --om-c-35463e: #baa183;
+  --om-border: #9e8568;
+  --om-c-364a3c: #cab596;
+  --om-c-385745: #8b5738;
+  --om-c-3a4e3d: #ddcbae;
+  --om-c-3a5444: #b59a78;
+  --om-c-3f6147: #728353;
+  --om-c-436648: #728353;
+  --om-c-45604c: #a38c6b;
+  --om-c-486a50: #8b7459;
+  --om-c-4f735a: #76624d;
+  --om-c-526c5c: #8a7359;
+  --om-c-567060: #76624d;
+  --om-c-5e4b39: #9a713c;
+  --om-c-5f8c71: #76624d;
+  --om-c-607d68: #76624d;
+  --om-c-688872: #76624d;
+  --om-c-68957e: #76624d;
+  --om-c-6edabd: #3f755f;
+  --om-c-708b79: #76624d;
+  --om-c-70c6ac: #8b5738;
+  --om-c-724b3d: #d6a08e;
+  --om-c-799184: #76624d;
+  --om-c-7d9989: #76624d;
+  --om-c-7d9c86: #76624d;
+  --om-c-7ee7c520: #8b573826;
+  --om-c-7fb496: #68553f;
+  --om-c-80a78f: #76624d;
+  --om-c-80c99e: #2c6744;
+  --om-accent: #8b5738;
+  --om-c-80e2c526: #8b573822;
+  --om-muted: #76624d;
+  --om-c-81b29a: #8a6141;
+  --om-c-81dcc0: #8b5738;
+  --om-c-83b896: #6f583e;
+  --om-c-83d7b7: #236b4f;
+  --om-c-849e8d: #76624d;
+  --om-c-84b196: #6f583e;
+  --om-c-85a590: #76624d;
+  --om-c-86bfa0: #6f583e;
+  --om-c-87a490: #76624d;
+  --om-c-89d8b6: #6f583e;
+  --om-c-8ba995: #76624d;
+  --om-c-8bc7a6: #6f583e;
+  --om-c-8ca496: #68553f;
+  --om-c-8ea497: #76624d;
+  --om-c-8fe8c4: #8b5738;
+  --om-c-90b89f: #76624d;
+  --om-c-91a798: #76624d;
+  --om-c-91ac9e: #76624d;
+  --om-c-92b4a0: #68553f;
+  --om-c-98bba5: #68553f;
+  --om-c-9dc9ae: #68553f;
+  --om-c-a0ecd8: #8b5738;
+  --om-c-a2d5b8: #6f583e;
+  --om-c-a2ead0: #71442c;
+  --om-accent-hover: #71442c;
+  --om-c-a3c6b2: #68553f;
+  --om-c-a5baad: #68553f;
+  --om-c-a6c7b7: #68553f;
+  --om-c-a8c4b4: #68553f;
+  --om-c-a9d1b5: #3f5a2e;
+  --om-c-aacfb7: #68553f;
+  --om-c-b0dbca: #3f755f;
+  --om-c-b1c8b9: #68553f;
+  --om-c-b3cdbb: #68553f;
+  --om-c-b69dff: #7d58a0;
+  --om-c-bdadf0: #745098;
+  --om-c-c7e4d1: #493927;
+  --om-c-cad9d1: #5e4935;
+  --om-c-d5f5e5: #493927;
+  --om-c-d6a083: #8e4b2f;
+  --om-c-d6e4dc: #493927;
+  --om-foreground: #3e3228;
+  --om-c-dbba7d: #8f6018;
+  --om-c-deb66c: #8f6018;
+  --om-c-e1fff6: #71442c;
+  --om-c-e6b96b: #8f6018;
+  --om-c-ecf4ef: #3e3228;
+  --om-danger: #b42332;
+  --om-c-efb4aa: #9d2833;
+  --om-c-fff: #493927;
+}
+
+/* Warm oatmeal, cream paper surfaces and a quiet caramel accent. */
+:root {
+  --om-error: #c12e40;
+  --om-c-101a14: #f8efdf;
+  --om-c-203d2e: #efdfc6;
+  --om-c-364b3d: #baa183;
+  --om-c-efb194: #b42332;
+  --om-edge-audio: #3f755f;
+  --om-edge-metadata: #7d58a0;
+  --om-edge-control: #936310;
+}
+body {
+  background-image: var(
+    --om-background-image,
+    radial-gradient(ellipse at 90% 0%, #fff8e9, #fff8e900 60%)
+  );
+}
+.dot:not(.red):not(.amber) {
+  background: #52754b;
+  box-shadow: 0 0 8px #52754b22;
+}
+.panel,
+.stats {
+  box-shadow: 0 3px 12px #71503009;
+}
+.panel-top,
+.graph-panel-header,
+.canvas-footer {
+  background: #fbf4e7;
+}
+.module-node {
+  box-shadow: 0 4px 12px #71503018;
+}
+.node-title {
+  background: #f8efdf;
+  border-radius: 8px 8px 0 0;
+}
+.nav.active {
+  box-shadow: inset 3px 0 0 var(--om-accent);
+}
+input::placeholder {
+  color: #816c55;
+  opacity: 1;
+}
+input:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: #8b6848;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--om-accent);
+  outline-offset: 3px;
+}
+.react-flow {
+  --xy-background-color: var(--om-c-111b15);
+  --xy-controls-button-background-color: var(--om-panel);
+  --xy-controls-button-background-color-hover: var(--om-surface);
+  --xy-controls-button-color: var(--om-foreground);
+  --xy-controls-button-border-color: #ddcbae;
+}

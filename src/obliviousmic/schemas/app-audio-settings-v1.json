@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "application": {"type": "string", "default": "", "maxLength": 244},
+    "process_id": {"type": "integer", "default": 0, "minimum": 0, "maximum": 4294967295}
+  }
+}

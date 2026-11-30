@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ObliviousMic Graph v1 (P2 serial subset)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "graph_schema",
+    "graph_id",
+    "revision",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "graph_schema": {
+      "const": 1
+    },
+    "graph_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module_version": {
+            "type": "string"
+          },
+          "preset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "settings": {
+            "type": "object"
+          },
+          "position": {
+            "type": "object", "additionalProperties": false,
+            "required": ["x", "y"],
+            "properties": {"x": {"type": "number"}, "y": {"type": "number"}}
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*\\.[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*\\.[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        }
+      }
+    },
+    "max_input_frames": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65536
+    },
+    "resampler_quality": {
+      "enum": [
+        "QQ",
+        "LQ",
+        "MQ",
+        "HQ"
+      ]
+    },
+    "channel_policy": {
+      "enum": [
+        "first",
+        "average"
+      ]
+    },
+    "failure_policy": {
+      "enum": [
+        "stop_route",
+        "mute_for_private_route"
+      ]
+    },
+    "execution": {
+      "enum": [
+        "serial",
+        "dag"
+      ]
+    }
+  }
+}

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 930" role="img" aria-labelledby="title desc">
+  <title id="title">ObliviousMic 墨紫色彩构成</title>
+  <desc id="desc">C 款 OM 连写标志。以深墨为主色，灰紫为辅色，紫色为强调。下方展示去色后的明度阶梯和音频图的语义色。</desc>
+  <defs>
+    <clipPath id="composition"><rect x="56" y="144" width="1328" height="335" rx="14"/></clipPath>
+  </defs>
+  <style>
+    .cn { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .latin { font-family: "Segoe UI", system-ui, sans-serif; }
+    .mono { font-family: Consolas, monospace; }
+    .heading { fill: #211e2b; font-size: 28px; font-weight: 700; }
+    .explanation { fill: #534e60; font-size: 17px; }
+    .swatch-label { fill: #272332; font-size: 17px; font-weight: 600; }
+    .hex { fill: #534e60; font-size: 16px; }
+  </style>
+  <rect width="1440" height="930" fill="#f2f0f4"/>
+  <text class="cn" x="56" y="94" font-size="50" font-weight="700" fill="#211e2b">墨紫</text>
+  <text class="cn explanation" x="184" y="89" font-size="24">ObliviousMic 色彩构成</text>
+  <text class="cn explanation" x="1384" y="89" text-anchor="end">C 款 · OM 连写</text>
+
+  <g clip-path="url(#composition)">
+    <path d="M56 144h930v335H56z" fill="#101018"/>
+    <path d="M986 144h265v335H986z" fill="#242333"/>
+    <path d="M1251 144h133v335h-133z" fill="#704bd9"/>
+    <path d="M986 144v335m265-335v335" stroke="#38364a" stroke-width="2"/>
+  </g>
+  <g fill="#aca7be" class="cn" font-size="18">
+    <text x="92" y="197">主色 · 70%</text>
+    <text x="1017" y="197">辅色 · 20%</text>
+  </g>
+  <text class="cn" x="1272" y="197" fill="#fff3e4" font-size="17">强调 · 10%</text>
+  <g transform="translate(88 252) scale(.9)">
+    <rect x="4" y="4" width="120" height="120" rx="29" fill="#5636bb"/>
+    <path d="M39 31.8 C50.9 31.8 60.6 40.2 60.6 52.1
+             C60.6 57.1 58.9 62.4 56.9 66.8 C56.7 67.3 56.8 67.4 57.2 66.8
+             C62.9 59.6 68.5 50.4 77.1 50.4 C83 50.4 87.3 55.3 86.8 61.3
+             C86.7 62.1 87 62.1 87.5 61.4 C90.9 55.3 96 50.4 102.1 50.4
+             C109.1 50.4 114.2 55.9 114.2 63.8 C114.2 71.1 112 85.1 111.2 90.2
+             C110.6 94.4 108.7 95.9 104.8 95.9 C100.8 95.9 98.3 93.7 98.8 90
+             L101.2 68.1 C101.4 65.9 100.2 64.7 98.3 64.7
+             C92.6 64.7 87.8 77.3 83.6 88.7 C82.3 92.4 81.2 95.9 77 95.9
+             C74 95.9 72.1 93.9 72.5 90.7 L75.6 68.4
+             C75.9 66 74.7 64.7 72.6 64.7 C67.4 64.7 62.4 73.5 59 82.5
+             C57.1 87.5 55.5 95.9 49.3 95.9 C45.9 95.9 43.8 93.6 44.8 90.1
+             L47.9 78.1 C48.1 77.2 47.9 77.2 47.3 77.6
+             C43.9 80.3 39.7 81.8 35.4 81.8 C23 81.8 12.9 70.8 12.9 57.8
+             C12.9 44.5 24.9 31.8 39 31.8 Z
+             M37.6 43.2 C44.4 42.9 49.5 47.6 49.5 54.1
+             C49.5 61.3 42.7 69.2 35.4 69.2 C29.1 69.2 24.3 64.2 24.3 57.7
+             C24.3 50.8 30.7 43.4 37.6 43.2 Z"
+          fill="#fff3e4" fill-rule="evenodd"/>
+  </g>
+  <text class="latin" x="230" y="326" fill="#f2eff8" font-size="62" font-weight="700" letter-spacing="-2.5">ObliviousMic</text>
+  <text class="cn" x="233" y="360" fill="#c5c0d4" font-size="21">本地模块化音频工作台</text>
+  <text class="cn" x="1017" y="346" fill="#f2eff8" font-size="36" font-weight="700">灰紫</text>
+  <text class="cn" x="1272" y="346" fill="#fff3e4" font-size="25" font-weight="700">操作紫</text>
+  <text class="cn" x="92" y="441" fill="#c5c0d4" font-size="18">深墨</text>
+  <g class="mono" font-size="17">
+    <text x="154" y="441" fill="#aca7be">#101018</text>
+    <text x="1017" y="441" fill="#aca7be">#242333</text>
+    <text x="1272" y="441" fill="#fff3e4">#704BD9</text>
+  </g>
+
+  <text class="cn heading" x="56" y="547">明度层级</text>
+  <text class="cn explanation" x="56" y="581">上排是界面用色，下排按相对亮度去色。</text>
+  <g stroke="#d0cad8">
+    <rect x="56" y="613" width="630" height="88" rx="8" fill="#111"/>
+    <path d="M56 621q0-8 8-8h149v62H56z" fill="#101018"/>
+    <path d="M213 613h158v62H213z" fill="#1b1a26"/>
+    <path d="M371 613h157v62H371z" fill="#242333"/>
+    <path d="M528 613h150q8 0 8 8v54H528z" fill="#f2eff8"/>
+    <path d="M213 675h158v26H213z" fill="#1b1b1b"/>
+    <path d="M371 675h157v26H371z" fill="#252525"/>
+    <path d="M528 675h158v18q0 8-8 8H528z" fill="#f0f0f0"/>
+  </g>
+  <g class="cn swatch-label">
+    <text x="56" y="737">画布</text>
+    <text x="213" y="737">面板</text>
+    <text x="371" y="737">控件</text>
+    <text x="528" y="737">正文</text>
+  </g>
+  <g class="mono hex">
+    <text x="56" y="766">#101018</text>
+    <text x="213" y="766">#1B1A26</text>
+    <text x="371" y="766">#242333</text>
+    <text x="528" y="766">#F2EFF8</text>
+  </g>
+
+  <text class="cn heading" x="738" y="547">邻色与焦点</text>
+  <text class="cn explanation" x="738" y="581">用深底隔开品牌紫和信号色，细线划分操作区。</text>
+  <rect x="738" y="613" width="646" height="163" rx="9" fill="#101018"/>
+  <rect x="761" y="638" width="228" height="113" rx="8" fill="#1b1a26" stroke="#38364a"/>
+  <rect x="783" y="655" width="110" height="34" rx="6" fill="#704bd9"/>
+  <text class="cn" x="838" y="677" fill="#fff3e4" font-size="15" font-weight="700" text-anchor="middle">应用为主链</text>
+  <rect x="783" y="704" width="68" height="29" rx="5" fill="#242333" stroke="#38364a"/>
+  <text class="cn" x="817" y="724" fill="#f2eff8" font-size="14" text-anchor="middle">保存</text>
+  <path d="M1014 637v115" stroke="#38364a"/>
+  <g fill="#c5c0d4" class="cn" font-size="16">
+    <text x="1091" y="659">音频</text>
+    <text x="1091" y="700">元数据</text>
+    <text x="1091" y="741">控制</text>
+  </g>
+  <g class="mono" font-size="15" fill="#aca7be">
+    <text x="1274" y="659">#8EADD3</text>
+    <text x="1274" y="700">#B49ACF</text>
+    <text x="1274" y="741">#D6ADBC</text>
+  </g>
+  <path d="M1040 654h34" stroke="#8eadd3" stroke-width="3" stroke-linecap="round"/>
+  <path d="M1040 695h34" stroke="#b49acf" stroke-width="3" stroke-linecap="round"/>
+  <path d="M1040 736h34" stroke="#d6adbc" stroke-width="3" stroke-linecap="round"/>
+  <path d="M56 825h1328" stroke="#ccc6d4"/>
+  <text class="cn explanation" x="56" y="867">七二一用于平面构图。工作台把高纯度紫留给主要操作，焦点描边用更亮的浅紫。</text>
+  <text class="mono hex" x="1384" y="867" text-anchor="end">#5636BB / #FFF3E4</text>
+</svg>

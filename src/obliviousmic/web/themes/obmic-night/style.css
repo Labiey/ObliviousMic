@@ -1,0 +1,306 @@
+:root {
+  --om-color-scheme: dark;
+  --om-background: #101018;
+  --om-sidebar: #15151f;
+  --om-panel: #1b1a26;
+  --om-surface: #242333;
+  --om-field: #13131d;
+  --om-hover: #2e2b40;
+  --om-graph-canvas: #11111b;
+  --om-graph-grid: #302e41;
+  --om-divider: #38364a;
+  --om-raised-border: #4a475e;
+  --om-border: #746e85;
+  --om-shadow: #07071066;
+
+  --om-foreground: #f2eff8;
+  --om-secondary-text: #c5c0d4;
+  --om-muted: #aca7be;
+  --om-accent: #704bd9;
+  --om-accent-hover: #7650e1;
+  --om-on-accent: #fff3e4;
+  --om-focus: #c2adff;
+  --om-primary: var(--om-focus);
+  --om-selection: #2a2340;
+  --om-selection-border: #584773;
+  --om-selection-ring: #c2adff26;
+
+  --om-edge-audio: #8eadd3;
+  --om-edge-metadata: #b49acf;
+  --om-edge-control: #d6adbc;
+  --om-success: #79c9a9;
+  --om-success-background: #182b29;
+  --om-success-border: #39534e;
+  --om-warning: #e6bf84;
+  --om-warning-border: #6d583f;
+  --om-danger: #f094a4;
+  --om-error: var(--om-danger);
+  --om-danger-background: #32222d;
+  --om-danger-border: #734556;
+
+  --om-sidebar-width: 214px;
+  --om-radius: 8px;
+
+  /* Older components use the original color names. Share the same palette. */
+  --om-c-0002: var(--om-shadow);
+  --om-c-101a14: var(--om-background);
+  --om-c-111b15: var(--om-graph-canvas);
+  --om-c-121c17: var(--om-field);
+  --om-c-15201a: var(--om-panel);
+  --om-c-1d2d23: var(--om-panel);
+  --om-c-203d30: var(--om-panel);
+  --om-c-192d20: var(--om-surface);
+  --om-c-1c2c22: var(--om-surface);
+  --om-c-1f3025: var(--om-surface);
+  --om-c-23382c: var(--om-surface);
+  --om-c-24362e: var(--om-surface);
+  --om-c-20392b: var(--om-selection);
+  --om-c-203d2e: var(--om-selection);
+  --om-c-22392e: var(--om-selection);
+  --om-c-223c30: var(--om-selection);
+  --om-c-293a31: var(--om-hover);
+  --om-c-25382b: var(--om-divider);
+  --om-c-25392b: var(--om-divider);
+  --om-c-28372e: var(--om-divider);
+  --om-c-29382f: var(--om-divider);
+  --om-c-2a3a31: var(--om-divider);
+  --om-c-2b3a31: var(--om-divider);
+  --om-c-2b3c30: var(--om-divider);
+  --om-c-2c3d32: var(--om-divider);
+  --om-c-2d3e32: var(--om-divider);
+  --om-c-35463e: var(--om-divider);
+  --om-c-364a3c: var(--om-divider);
+  --om-c-364b3d: var(--om-divider);
+  --om-c-3a4e3d: var(--om-divider);
+  --om-c-3a5444: var(--om-divider);
+  --om-c-2d4232: var(--om-raised-border);
+  --om-c-2e4434: var(--om-raised-border);
+  --om-c-304b37: var(--om-raised-border);
+  --om-c-344e3b: var(--om-raised-border);
+  --om-c-45604c: var(--om-raised-border);
+  --om-c-486a50: var(--om-raised-border);
+  --om-c-385745: var(--om-selection-border);
+  --om-c-436648: var(--om-selection-border);
+  --om-c-33251f: var(--om-danger-background);
+  --om-c-724b3d: var(--om-danger-border);
+  --om-c-1d3324: var(--om-success-background);
+  --om-c-3f6147: var(--om-success-border);
+  --om-c-5e4b39: var(--om-warning-border);
+  --om-c-4f735a: var(--om-muted);
+  --om-c-526c5c: var(--om-muted);
+  --om-c-567060: var(--om-muted);
+  --om-c-5f8c71: var(--om-muted);
+  --om-c-607d68: var(--om-muted);
+  --om-c-688872: var(--om-muted);
+  --om-c-68957e: var(--om-muted);
+  --om-c-708b79: var(--om-muted);
+  --om-c-799184: var(--om-muted);
+  --om-c-7d9989: var(--om-muted);
+  --om-c-7d9c86: var(--om-muted);
+  --om-c-7fb496: var(--om-muted);
+  --om-c-80a78f: var(--om-muted);
+  --om-c-83b896: var(--om-muted);
+  --om-c-849e8d: var(--om-muted);
+  --om-c-84b196: var(--om-muted);
+  --om-c-85a590: var(--om-muted);
+  --om-c-86bfa0: var(--om-muted);
+  --om-c-87a490: var(--om-muted);
+  --om-c-8ea497: var(--om-muted);
+  --om-c-90b89f: var(--om-muted);
+  --om-c-91a798: var(--om-muted);
+  --om-c-8ba995: var(--om-secondary-text);
+  --om-c-8ca496: var(--om-secondary-text);
+  --om-c-91ac9e: var(--om-secondary-text);
+  --om-c-92b4a0: var(--om-secondary-text);
+  --om-c-98bba5: var(--om-secondary-text);
+  --om-c-9dc9ae: var(--om-secondary-text);
+  --om-c-a2d5b8: var(--om-secondary-text);
+  --om-c-a3c6b2: var(--om-secondary-text);
+  --om-c-a5baad: var(--om-secondary-text);
+  --om-c-a6c7b7: var(--om-secondary-text);
+  --om-c-a8c4b4: var(--om-secondary-text);
+  --om-c-aacfb7: var(--om-secondary-text);
+  --om-c-b1c8b9: var(--om-secondary-text);
+  --om-c-b3cdbb: var(--om-secondary-text);
+  --om-c-c7e4d1: var(--om-foreground);
+  --om-c-cad9d1: var(--om-foreground);
+  --om-c-d5f5e5: var(--om-foreground);
+  --om-c-d6e4dc: var(--om-foreground);
+  --om-c-ecf4ef: var(--om-foreground);
+  --om-c-70c6ac: var(--om-focus);
+  --om-c-81dcc0: var(--om-focus);
+  --om-c-89d8b6: var(--om-focus);
+  --om-c-8bc7a6: var(--om-focus);
+  --om-c-8fe8c4: var(--om-focus);
+  --om-c-a0ecd8: var(--om-focus);
+  --om-c-a2ead0: var(--om-focus);
+  --om-c-e1fff6: var(--om-focus);
+  --om-c-7ee7c520: var(--om-selection-ring);
+  --om-c-80e2c526: var(--om-selection-ring);
+  --om-c-6edabd: var(--om-edge-audio);
+  --om-c-b0dbca: var(--om-edge-audio);
+  --om-c-b69dff: var(--om-edge-metadata);
+  --om-c-bdadf0: var(--om-edge-metadata);
+  --om-c-dbba7d: var(--om-edge-control);
+  --om-c-e6b96b: var(--om-edge-control);
+  --om-c-80c99e: var(--om-success);
+  --om-c-a9d1b5: var(--om-success);
+  --om-c-83d7b7: var(--om-accent);
+  --om-c-d6a083: var(--om-warning);
+  --om-c-deb66c: var(--om-warning);
+  --om-c-efb194: var(--om-danger);
+  --om-c-efb4aa: var(--om-danger);
+  --om-c-fff: #fff;
+}
+
+.sidebar {
+  padding-block: 22px 16px;
+}
+.workspace {
+  margin-top: 20px;
+  padding: 15px 8px;
+}
+.sidebar nav {
+  margin-top: 18px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.nav {
+  min-height: max(42px, var(--om-control-height, 0px));
+  margin-bottom: 4px;
+  padding: 9px 11px;
+}
+.nav.active {
+  box-shadow: inset 2px 0 var(--om-focus);
+  color: var(--om-foreground);
+}
+.nav.active:hover {
+  background: var(--om-selection);
+}
+.sidebar-settings {
+  flex-shrink: 0;
+  padding-top: 12px;
+}
+.sidebar-settings .text.active {
+  color: var(--om-focus);
+}
+header[data-ui="header"] {
+  height: 60px;
+  gap: 12px;
+}
+.page-heading {
+  margin-block: 24px 20px;
+}
+.panel-top,
+.graph-panel-header,
+.canvas-footer {
+  background: var(--om-panel);
+}
+.graph-panel-header {
+  padding: 13px 16px 10px;
+}
+.graph-header-meta {
+  gap: 10px;
+  margin-top: 10px;
+}
+.legend {
+  font-size: 11px !important;
+  gap: 10px !important;
+}
+.legend > span:not(.graph-format-scope) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend i {
+  display: block;
+  width: 10px;
+  height: 2px;
+  margin-left: 0;
+  border-radius: 1px;
+}
+.react-flow {
+  --xy-background-color: var(--om-graph-canvas);
+}
+.palette-body {
+  gap: 8px;
+  padding: 12px;
+}
+.module-node {
+  box-shadow: 0 4px 12px var(--om-shadow);
+}
+.node-title {
+  padding: 10px 12px;
+  background: var(--om-surface);
+  border-radius: calc(var(--om-radius) - 1px) calc(var(--om-radius) - 1px) 0 0;
+}
+.node-title svg {
+  color: var(--om-secondary-text);
+}
+.module-node.selected .node-title {
+  background: var(--om-selection);
+}
+.dot,
+.dot.red {
+  box-shadow: none;
+}
+.dot:not(.red):not(.amber) {
+  background: var(--om-success);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--om-muted);
+  opacity: 1;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+textarea:focus-visible,
+.brand-icon:focus-visible {
+  outline: 2px solid var(--om-focus);
+  outline-offset: 2px;
+}
+.sidebar nav button:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 1150px) {
+  :root {
+    --om-sidebar-width: 184px;
+  }
+}
+@media (max-width: 850px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    align-self: flex-start;
+  }
+  .sidebar .brand {
+    justify-content: center;
+  }
+  .nav {
+    justify-content: center;
+    min-height: max(44px, var(--om-control-height, 0px));
+  }
+  .page-heading {
+    margin-block: 19px 16px;
+  }
+}
+@media (max-width: 520px) {
+  header[data-ui="header"] {
+    height: auto;
+    min-height: 60px;
+    padding-block: 8px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .breadcrumb {
+    flex: 1 1 165px;
+    max-width: none;
+  }
+  .breadcrumb span {
+    margin-inline: 6px;
+  }
+}

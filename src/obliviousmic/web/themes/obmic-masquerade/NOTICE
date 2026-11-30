@@ -1,0 +1,11 @@
+Masquerade theme for ObliviousMic.
+Copyright 2026 ObliviousMic contributors.
+
+assets/spring-score.svg traces the contours of the score image supplied by
+the user. It preserves the original notation, using vector geometry without
+embedding the previous PNG. The theme preview also depicts this decoration.
+The supplied score identifies the work as “春日影” by CRYCHIC and credits the
+transcription to 田园车车. Rights in the work and transcription remain with
+their respective holders; converting the format does not change those rights.
+Apache-2.0 applies to the original theme code and does not grant rights to
+the score. No score font or raster source image is bundled.
