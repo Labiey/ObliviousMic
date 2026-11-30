@@ -155,7 +155,12 @@ def test_invalid_declarations_are_rejected_before_install(tmp_path, bad):
 
 def test_settings_api_serves_saved_customization_at_first_paint_and_protects_mutations(tmp_path):
     service = WebService(tmp_path)
-    with client(service) as c:
+    static = tmp_path / "static"
+    static.mkdir()
+    (static / "index.html").write_text(
+        '<html lang="en"><head></head><body></body></html>', encoding="utf-8"
+    )
+    with client(service, static_directory=static) as c:
         path = "/api/v1/themes/studio/1.0.0"
         assert c.put(path + "/settings", json={}).status_code == 401
         login(c)

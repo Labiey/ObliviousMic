@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import platform
 import zipfile
 from contextlib import nullcontext
 from types import SimpleNamespace
@@ -169,7 +170,8 @@ def test_packaged_recommendations_include_eight_modules_and_audited_model_payloa
         "translate",
         "denoise",
     }
-    assert all(item["compatible"] for item in items.values())
+    assert all(item["compatible"] for name, item in items.items() if name != "subtitles")
+    assert items["subtitles"]["compatible"] is (platform.system().lower() == "windows")
     assert items["asr"]["bytes"] > 256 * 1024 * 1024
     assert [resource["id"] for resource in items["bsrnn"]["bundled_resources"]] == ["speaker"]
     assert len(items["asr"]["bundled_resources"]) == 4

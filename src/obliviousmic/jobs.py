@@ -254,6 +254,7 @@ class JobManager:
             context = JobContext(record, self.lock, event, commit_lock)
 
             def run():
+                outcome = {}
                 try:
                     with self.lock:
                         record["state"] = "running"
@@ -262,23 +263,22 @@ class JobManager:
                         self._save(record)
                     context.checkpoint()
                     result = operation(context)
-                    with self.lock:
-                        record.update(
-                            state="completed", progress=1.0, phase="completed", result=result
-                        )
+                    outcome.update(
+                        state="completed", progress=1.0, phase="completed", result=result
+                    )
                 except Cancelled:
-                    with self.lock:
-                        record.update(state="cancelled", phase="cancelled")
+                    outcome.update(state="cancelled", phase="cancelled")
                 except Exception as exc:
-                    with self.lock:
-                        record.update(state="failed", phase="failed", error=type(exc).__name__)
-                        if isinstance(exc, JobFailed):
-                            record["result"] = exc.result
-                        code = public_error_code(exc)
-                        if code is not None:
-                            record["error_code"] = code
+                    outcome.update(state="failed", phase="failed", error=type(exc).__name__)
+                    if isinstance(exc, JobFailed):
+                        outcome["result"] = exc.result
+                    code = public_error_code(exc)
+                    if code is not None:
+                        outcome["error_code"] = code
                 finally:
                     with self.lock:
+                        # Publish the terminal state and prune history under the same lock.
+                        record.update(outcome)
                         record["finished_at"] = record["updated_at"] = utc_now()
                         try:
                             self._save(record)

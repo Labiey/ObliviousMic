@@ -18,9 +18,9 @@ from tests.graph.test_transactions import graph
 from tests.helpers import SETTINGS, declaration
 
 
-def client(service):
+def client(service, *, static_directory=None):
     return TestClient(
-        create_app(service, token="test-token"),
+        create_app(service, token="test-token", static_directory=static_directory),
         base_url="http://127.0.0.1",
         client=("127.0.0.1", 50000),
     )

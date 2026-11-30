@@ -81,6 +81,33 @@ def test_active_jobs_are_never_hidden_or_evicted_by_history_limit(tmp_path):
     assert len(list((tmp_path / "state/job-records").glob("*.json"))) == 10
 
 
+def test_terminal_state_is_saved_before_other_jobs_can_prune_it(tmp_path):
+    jobs = JobManager(root=tmp_path)
+    lock = jobs.lock
+    states_on_disk = []
+
+    class ObservedLock:
+        def __enter__(self):
+            lock.acquire()
+
+        def __exit__(self, *_):
+            try:
+                for record in jobs.records.values():
+                    if record["state"] == "completed":
+                        path = jobs.directory / (record["job_id"] + ".json")
+                        states_on_disk.append(json.loads(path.read_text("utf-8"))["state"])
+            finally:
+                lock.release()
+
+    jobs.lock = ObservedLock()
+    try:
+        job_id = jobs.submit("sample", lambda ctx: None)["job_id"]
+        jobs.futures[job_id].result(timeout=3)
+    finally:
+        jobs.close()
+    assert set(states_on_disk) == {"completed"}
+
+
 def test_old_persisted_history_is_pruned_at_startup(tmp_path):
     folder = tmp_path / "state/job-records"
     folder.mkdir(parents=True)

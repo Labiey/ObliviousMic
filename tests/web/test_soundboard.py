@@ -3,6 +3,7 @@ import json
 import uuid
 from collections import deque
 from time import sleep
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -840,7 +841,12 @@ def test_native_picker_cancellation_and_invalid_audio_have_distinct_errors(tmp_p
         def poll(self):
             return 0
 
-    monkeypatch.setattr(soundboard_picker.sys, "platform", "win32")
+    picker_sys = SimpleNamespace(
+        platform="win32",
+        path=soundboard_picker.sys.path,
+        executable=soundboard_picker.sys.executable,
+    )
+    monkeypatch.setattr(soundboard_picker, "sys", picker_sys)
     monkeypatch.setattr(soundboard_picker.subprocess, "CREATE_NO_WINDOW", 0, raising=False)
     monkeypatch.setattr(soundboard_picker.subprocess, "Popen", lambda *a, **kw: Process())
     picker = soundboard_picker.AudioFilePicker()
