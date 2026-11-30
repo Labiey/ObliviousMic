@@ -987,7 +987,7 @@ const en: Record<keyof typeof zh, string> = {
   settings: "Settings & support",
   language: "Language",
   workspace: "Local audio workbench",
-  experimental: "Graph Runtime v1 · Release candidate",
+  graphRuntime: "Graph Runtime v1",
   connected: "Local service connected",
   localConnectionDisconnected: "Local connection disconnected",
   currentGraphReady:

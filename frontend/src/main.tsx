@@ -1429,7 +1429,7 @@ function App() {
           {workspaceProfiles.find(
             (p) => p.profile_id === workspace?.active_profile_id,
           )?.name || t("workspace")}
-          <small>{t("experimental")}</small>
+          <small>{t("graphRuntime")}</small>
         </div>
         <nav>
           {nav("home", "home", HomeIcon)}

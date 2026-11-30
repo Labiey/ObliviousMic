@@ -5,7 +5,7 @@ English · [简体中文](README.md)
 A local, modular audio workbench. Connect microphones, application audio, denoising, voiceprint gating, speech recognition, translation, text-to-speech and multiple outputs in a processing graph.
 The WebUI supports English, Simplified Chinese and Japanese, with installable ZIP themes. The framework and basic processing modules use Apache-2.0; optional modules are distributed through the [official module repository](https://github.com/Labiey/ObliviousMic-Modules).
 
-The current version is **0.3.0rc1, a release candidate**.
+The current stable version is **0.3.1**.
 
 ## Install and run
 
@@ -49,12 +49,12 @@ Personal `start.cmd` scripts are not distributed with the source; an existing lo
 
 ### Install a wheel
 
-A wheel includes the compiled WebUI and does not require Node.js. After obtaining a trusted candidate wheel, run these commands in its directory:
+The wheel includes the compiled WebUI. Download the wheel and run these commands in the directory containing it. [GitHub Releases](https://github.com/Labiey/ObliviousMic/releases)
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install ".\obliviousmic-0.3.0rc1-py3-none-any.whl[web,devices,loudness,models,speech,translation]"
+.\.venv\Scripts\python.exe -m pip install ".\obliviousmic-0.3.1-py3-none-any.whl[web,devices,loudness,models,speech,translation]"
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m obliviousmic serve
 ```
@@ -91,7 +91,7 @@ Built-in processors include audio delay, gating, mixing, volume control and loud
 
 Search **Module library → Install new modules**, or import an installer from the [official Releases](https://github.com/Labiey/ObliviousMic-Modules/releases). Installation checks the declaration, source, package size and SHA-256. See the [official module repository](https://github.com/Labiey/ObliviousMic-Modules) for each module's Python dependencies, service settings and model preparation. Restart the backend after manually adding dependencies.
 
-Install the framework's `models`, `speech`, `translation` or `openvino` extras as needed. For example, from a source checkout run `.\.venv\Scripts\python.exe -m pip install -e ".[openvino]"`. Wheel users can append the corresponding extras to their wheel path, such as `.\obliviousmic-0.3.0rc1-py3-none-any.whl[openvino]`.
+Install the framework's `models`, `speech`, `translation` or `openvino` extras as needed. For example, from a source checkout run `.\.venv\Scripts\python.exe -m pip install -e ".[openvino]"`. Wheel users can append the corresponding extras to their wheel path, such as `.\obliviousmic-0.3.1-py3-none-any.whl[openvino]`.
 
 The [module and graph guide](docs/guides/MODULES_ZH_CN.md) covers built-in nodes and examples. The [discovery and installation guide](docs/guides/PACKAGE_DISCOVERY_ZH_CN.md) explains badges and source checks. Both guides are in Chinese.
 
@@ -140,8 +140,8 @@ npm test
 npm run build
 Pop-Location
 .\.venv\Scripts\python.exe -m pip wheel . --no-deps --wheel-dir dist
-.\.venv\Scripts\python.exe tools/audit_wheel.py dist/obliviousmic-0.3.0rc1-py3-none-any.whl
-.\.venv\Scripts\python.exe tools/verify_release.py --candidate dist/obliviousmic-0.3.0rc1-py3-none-any.whl --output TMPS/release-verification.json
+.\.venv\Scripts\python.exe tools/audit_wheel.py dist/obliviousmic-0.3.1-py3-none-any.whl
+.\.venv\Scripts\python.exe tools/verify_release.py --candidate dist/obliviousmic-0.3.1-py3-none-any.whl --output TMPS/release-verification.json
 ```
 
 Build the WebUI before creating a wheel. `setup.py` clears the previous package build directory, and `tools/audit_wheel.py` checks the packaged assets against the WebUI entry point.

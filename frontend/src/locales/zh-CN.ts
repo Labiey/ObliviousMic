@@ -882,7 +882,7 @@ export default {
   settings: "设置与支持",
   language: "语言",
   workspace: "本地音频工作台",
-  experimental: "Graph Runtime v1 · 候选版",
+  graphRuntime: "Graph Runtime v1",
   connected: "本地服务已连接",
   localConnectionDisconnected: "本地连接已断开",
   currentGraphReady:

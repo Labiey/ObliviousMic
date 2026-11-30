@@ -5,7 +5,7 @@
 ObliviousMic 是本地模块化音频工作台。通过处理图连接麦克风、应用音频和多个输出设备，并按需加入降噪、声纹门控、语音识别、翻译和语音合成。
 WebUI 支持中文、英文、日文及可安装的 ZIP 主题。框架与基础处理模块使用 Apache-2.0；可选模块通过[官方模块仓库](https://github.com/Labiey/ObliviousMic-Modules)独立分发。
 
-当前版本为 **0.3.0rc1 候选版**。
+当前正式版本为 **0.3.1**。
 
 ## 安装并启动
 
@@ -49,12 +49,12 @@ Pop-Location
 
 ### 从 wheel 安装
 
-wheel 含编译后的 WebUI，不需要 Node.js。下载可信候选包后，在包所在目录执行：
+wheel 已含编译好的 WebUI。下载后在 wheel 所在目录执行以下命令。[GitHub Releases](https://github.com/Labiey/ObliviousMic/releases)
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install ".\obliviousmic-0.3.0rc1-py3-none-any.whl[web,devices,loudness,models,speech,translation]"
+.\.venv\Scripts\python.exe -m pip install ".\obliviousmic-0.3.1-py3-none-any.whl[web,devices,loudness,models,speech,translation]"
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m obliviousmic serve
 ```
@@ -92,7 +92,7 @@ py -3.12 -m venv .venv
 
 在「模块库 → 安装新模块」搜索官方或社区模块，也可从[官方 Releases](https://github.com/Labiey/ObliviousMic-Modules/releases)下载安装包后导入。安装前核对包的声明、来源、大小和 SHA-256。请按[官方模块仓](https://github.com/Labiey/ObliviousMic-Modules)中各模块的说明安装所需 Python 依赖、配置服务或准备模型。手动添加依赖后，重启后端再安装模块。
 
-框架的 `models`、`speech`、`translation` 和 `openvino` extras 可按需安装。源码用户在框架项目目录运行 `.\.venv\Scripts\python.exe -m pip install -e ".[openvino]"`。wheel 用户可改为安装同一 wheel 路径并附上相应 extras，如 `.\obliviousmic-0.3.0rc1-py3-none-any.whl[openvino]`。
+框架的 `models`、`speech`、`translation` 和 `openvino` extras 可按需安装。源码用户在框架项目目录运行 `.\.venv\Scripts\python.exe -m pip install -e ".[openvino]"`。wheel 用户可改为安装同一 wheel 路径并附上相应 extras，如 `.\obliviousmic-0.3.1-py3-none-any.whl[openvino]`。
 
 查阅[模块与处理图使用指南](docs/guides/MODULES_ZH_CN.md)了解内置节点、模块入口和接线示例，[搜索和安装指南](docs/guides/PACKAGE_DISCOVERY_ZH_CN.md)说明安装状态与来源核对。
 
@@ -141,8 +141,8 @@ npm test
 npm run build
 Pop-Location
 .\.venv\Scripts\python.exe -m pip wheel . --no-deps --wheel-dir dist
-.\.venv\Scripts\python.exe tools/audit_wheel.py dist/obliviousmic-0.3.0rc1-py3-none-any.whl
-.\.venv\Scripts\python.exe tools/verify_release.py --candidate dist/obliviousmic-0.3.0rc1-py3-none-any.whl --output TMPS/release-verification.json
+.\.venv\Scripts\python.exe tools/audit_wheel.py dist/obliviousmic-0.3.1-py3-none-any.whl
+.\.venv\Scripts\python.exe tools/verify_release.py --candidate dist/obliviousmic-0.3.1-py3-none-any.whl --output TMPS/release-verification.json
 ```
 
 构建 wheel 前先编译 WebUI。`setup.py` 清理上次打包留下的包目录，`tools/audit_wheel.py` 检查 wheel 内的静态文件与 WebUI 入口一致。

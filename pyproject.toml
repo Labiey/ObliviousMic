@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "obliviousmic"
-version = "0.3.0rc1"
-description = "Local modular audio framework, multilingual WebUI and foreign runtimes (release candidate)"
+version = "0.3.1"
+description = "Local modular audio framework, multilingual WebUI and foreign runtimes"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11,<3.16"

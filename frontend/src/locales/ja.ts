@@ -971,7 +971,7 @@ const ja: Record<keyof typeof zh, string> = {
   settings: "設定とサポート",
   language: "言語",
   workspace: "ローカル音声ワークベンチ",
-  experimental: "Graph Runtime v1 · リリース候補",
+  graphRuntime: "Graph Runtime v1",
   connected: "ローカルサービスに接続済み",
   localConnectionDisconnected: "ローカル接続が切断されました",
   currentGraphReady:
