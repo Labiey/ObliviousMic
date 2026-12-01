@@ -8,6 +8,7 @@ from math import isfinite
 from threading import RLock
 from typing import Any
 
+from obliviousmic.live_controls import normalize_live_controls
 from obliviousmic.sdk.contracts import (
     AudioPacket,
     ControlEvent,
@@ -273,6 +274,30 @@ class ContractAdapter:
                 return result
             except Exception:
                 return {}
+
+    def describe_live_controls(self) -> dict[str, Any] | None:
+        """Optional declarative live controls; never blocks process() or alters lifecycle."""
+        with self._parameter_lock:
+            if self.state not in {State.READY, State.RUNNING}:
+                return None
+            hook = getattr(self._module, "describe_live_controls", None)
+            if not callable(hook):
+                return None
+            effective = {**self.settings, **(self._pending or {})}
+            revision = self.parameter_revision
+            pending = self._pending is not None
+        try:
+            raw = hook()
+        except Exception:
+            return None
+        return normalize_live_controls(
+            raw,
+            node_id=self.node_instance_id,
+            registration=self.registration,
+            settings=effective,
+            parameter_revision=revision,
+            pending=pending,
+        )
 
     def flush(self) -> FlushResult:
         with self._lock:

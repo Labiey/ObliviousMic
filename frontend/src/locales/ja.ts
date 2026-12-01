@@ -1224,5 +1224,15 @@ const ja: Record<keyof typeof zh, string> = {
     "デバイスを停止し、グラフ／デバイスの処理完了後に選択を変更してください",
   deviceBindingsChanged:
     "デバイス選択または現在のグラフが別の操作で変更されました。更新して再選択してください",
+  liveControlsTitle: "モジュールリアルタイム制御",
+  liveControlsRefresh: "モジュールの状態と選択肢を更新",
+  liveControlsStartHint:
+    "音声セッションを開始すると以下のパラメータをリアルタイムに変更できます。",
+  liveControlsBusy:
+    "前の変更を適用中です。しばらくしてから再試行してください",
+  liveControlsUpdateFailed:
+    "リアルタイムパラメータの更新に失敗しました。更新後に再試行してください",
+  liveControlOn: "オン",
+  liveControlOff: "オフ",
 };
 export default ja;

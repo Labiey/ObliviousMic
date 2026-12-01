@@ -89,7 +89,13 @@ def create_app(service=None, *, token=None, root=None, static_directory=None, al
             return JSONResponse({"error": "authentication_required"}, status_code=401)
         scoped = (
             request.url.path.startswith(
-                ("/api/v1/graphs/", "/api/v1/nodes/", "/api/v1/devices/", "/api/v1/workspace/")
+                (
+                    "/api/v1/graphs/",
+                    "/api/v1/nodes/",
+                    "/api/v1/devices/",
+                    "/api/v1/workspace/",
+                    "/api/v1/live-controls/",
+                )
             )
             or "/actions/" in request.url.path
         )
@@ -696,6 +702,14 @@ def create_app(service=None, *, token=None, root=None, static_directory=None, al
     @app.post("/api/v1/nodes/{node_id}/preset")
     def live_preset(node_id: str, request: Request, payload: dict):
         return service.update_live_preset(node_id, payload, request.headers.get("X-Workspace-Id"))
+
+    @app.get("/api/v1/live-controls")
+    def get_live_controls():
+        return service.live_controls()
+
+    @app.post("/api/v1/live-controls/{node_id}")
+    def update_live_control(node_id: str, request: Request, payload: dict):
+        return service.apply_live_control(node_id, payload, request.headers.get("X-Workspace-Id"))
 
     @app.get("/api/v1/workspaces")
     def workspace_list():
