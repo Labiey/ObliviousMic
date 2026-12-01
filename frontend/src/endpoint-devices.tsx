@@ -7,6 +7,7 @@ import { deviceErrorKey } from "./device-errors";
 import { RuntimeFailure } from "./runtime-failure";
 import { AudioDeviceOptions } from "./audio-device-options";
 import { LiveApplicationAudioSettings } from "./application-audio";
+import { ModuleLiveControls } from "./live-controls";
 import {
   AudioDeviceRefresh,
   deviceRefreshBlocked,
@@ -537,6 +538,7 @@ export function EndpointDevices({
                   ) : null,
               ),
             )}
+            <ModuleLiveControls metrics={metrics} running={running} />
           </>
         )}
         {inlineActions

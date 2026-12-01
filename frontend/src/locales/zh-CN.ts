@@ -1113,4 +1113,11 @@ export default {
   deviceRoutesBusy: "请先停止设备并等待当前图／设备任务完成，再更改设备选择",
   deviceBindingsChanged:
     "设备选择或当前处理图已在其他操作中改变，请刷新后重新选择",
+  liveControlsTitle: "模块实时控制",
+  liveControlsRefresh: "刷新模块状态与选项",
+  liveControlsStartHint: "启动音频会话后可实时切换以下参数。",
+  liveControlsBusy: "上一项修改正在生效，请稍候重试",
+  liveControlsUpdateFailed: "实时参数更新失败，请刷新后重试",
+  liveControlOn: "开启",
+  liveControlOff: "关闭",
 } as const;

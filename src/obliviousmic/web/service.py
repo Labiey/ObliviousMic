@@ -24,6 +24,7 @@ from obliviousmic.graph.endpoints import AUDIO_SINKS, DATA_SINKS
 from obliviousmic.graph_store import GraphStore
 from obliviousmic.hotkey_recording import RecordingManager
 from obliviousmic.jobs import JobFailed, JobManager, offline_job_files
+from obliviousmic.live_controls import validate_live_control_change
 from obliviousmic.module_installation import installation_hint, official_installation
 from obliviousmic.module_removal import ModuleRemoval, recover_module_removal
 from obliviousmic.module_setup import ModuleSetup
@@ -36,7 +37,7 @@ from obliviousmic.sdk.errors import PublicModuleError
 from obliviousmic.soundboard import SoundboardLibrary
 from obliviousmic.soundboard_picker import AudioFilePicker
 from obliviousmic.storage import StateStore, contained, default_data_root
-from obliviousmic.transactions import SafeGraph, TransactionManager
+from obliviousmic.transactions import SafeGraph, TransactionManager, adapters
 from obliviousmic.workspaces import ConfigurationConflict
 
 from .themes import ThemeManager
@@ -191,6 +192,95 @@ class WebService:
                 "epoch": self.manager.epoch,
                 "workspace_profile_id": self.active_profile,
             }
+
+    def _read_live_controls_locked(self):
+        plan = self.manager.compiled
+        active = self.manager.active
+        if plan is None or isinstance(active, SafeGraph):
+            return {
+                "graph_id": plan.graph_id if plan else None,
+                "graph_revision": self.manager.revision,
+                "runtime_state": "idle"
+                if isinstance(active, SafeGraph) and active.idle
+                else "inactive",
+                "panels": [],
+            }
+        targets = adapters(active)
+        panels = []
+        for node in plan.definition["nodes"]:
+            target = targets.get(node["id"])
+            if target is None:
+                continue
+            hook = getattr(target, "describe_live_controls", None)
+            if not callable(hook):
+                continue
+            panel = hook()
+            if panel is not None:
+                panels.append(panel)
+        return {
+            "graph_id": plan.graph_id,
+            "graph_revision": self.manager.revision,
+            "runtime_state": getattr(active, "state", "running"),
+            "panels": panels,
+        }
+
+    def live_controls(self):
+        """Return validated declarative live control panels for active graph modules."""
+        with self.control_lock:
+            snapshot = self._runtime_snapshot(
+                "live_controls",
+                self._read_live_controls_locked,
+                lambda: {
+                    "graph_id": self.manager.compiled.graph_id if self.manager.compiled else None,
+                    "graph_revision": self.manager.revision,
+                    "runtime_state": "busy",
+                    "panels": [],
+                },
+            )
+            running = any(
+                host and host.state == "running" for host in (self.devices, self.endpoint_devices)
+            )
+            return {
+                **snapshot,
+                "workspace_profile_id": self.active_profile,
+                "session_running": running,
+            }
+
+    def apply_live_control(self, node_id, payload, expected_workspace=None):
+        """Apply a hot parameter change declared by a module's live control panel."""
+        with self.control_lock:
+            self.expect_workspace(expected_workspace)
+            if (
+                not isinstance(payload, dict)
+                or "change" not in payload
+                or not set(payload) <= {"change", "expected_revision"}
+            ):
+                raise ValueError("live_controls_payload_invalid")
+            with self.manager.lock:
+                target = self.manager._parameter_target(node_id)
+                revision = target.parameter_revision
+                if "expected_revision" in payload:
+                    if type(payload["expected_revision"]) is not int:
+                        raise ValueError("live_controls_revision_invalid")
+                    if payload["expected_revision"] != revision:
+                        raise ConfigurationConflict("parameter_revision_conflict")
+                if getattr(target, "_pending", None) is not None:
+                    raise ConfigurationConflict("live_controls_busy")
+                hook = getattr(target, "describe_live_controls", None)
+                panel = hook() if callable(hook) else None
+                if panel is None:
+                    raise ValueError("live_controls_unavailable")
+                cleaned = validate_live_control_change(
+                    panel, target.registration, payload["change"]
+                )
+                self.manager.update_parameters(node_id, cleaned, expected_revision=revision)
+                updated = target.describe_live_controls()
+                scope = (self.manager, self.manager.epoch, self.manager.active)
+                if scope != self._snapshot_scope:
+                    self._snapshot_scope = scope
+                    self._runtime_snapshots.clear()
+                self._runtime_snapshots["live_controls"] = self._read_live_controls_locked()
+            return {"panel": updated, "pending": True}
 
     def audio_levels(self):
         with self.control_lock:

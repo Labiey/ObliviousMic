@@ -12,6 +12,7 @@ import {
 } from "./audio-device-refresh";
 import { DeviceLevels } from "./device-levels";
 import { IdentityMonitor } from "./identity-monitor";
+import { ModuleLiveControls } from "./live-controls";
 import type { Module } from "./graph";
 import type {
   Workspace,
@@ -200,6 +201,12 @@ export function Home({
               />
             </p>
           )}
+          <div className="route-live-controls">
+            <ModuleLiveControls
+              metrics={metrics}
+              running={metrics?.devices.state === "running"}
+            />
+          </div>
         </section>
       )}
       <section className="panel form-panel">

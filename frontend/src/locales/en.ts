@@ -1240,5 +1240,15 @@ const en: Record<keyof typeof zh, string> = {
     "Stop devices and wait for pending graph/device tasks before changing selections",
   deviceBindingsChanged:
     "Device selections or the current graph changed elsewhere. Refresh and select again",
+  liveControlsTitle: "Module live controls",
+  liveControlsRefresh: "Refresh module status and options",
+  liveControlsStartHint:
+    "Start the audio session to adjust these live controls.",
+  liveControlsBusy:
+    "The previous live change is still being applied. Please try again",
+  liveControlsUpdateFailed:
+    "Failed to update live control. Refresh and try again",
+  liveControlOn: "On",
+  liveControlOff: "Off",
 };
 export default en;
