@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { defaults, type Schema, type Module, type Action } from "./graph";
+import {
+  defaults,
+  type Schema,
+  type Module,
+  type Action,
+  type Property,
+} from "./graph";
 import { type Profile, type Asset } from "./types";
 import { api, upload } from "./api";
 import { useLocale } from "./i18n";
@@ -10,6 +16,11 @@ import { HotkeyRecorder } from "./hotkey-recorder";
 import { VolumeControl } from "./volume-control";
 const parameterLabels: Record<string, string> = {
   volume: "parameterVolume",
+  target_lufs: "parameterTargetLufs",
+  gain: "parameterOutputGain",
+  silence_floor_dbfs: "parameterInferenceSilence",
+  azure_voice: "parameterAzureVoice",
+  language: "language",
   smoothing_ms: "volumeSmoothing",
   limiter_enabled: "volumeLimiterEnabled",
   lookahead_ms: "volumeLookahead",
@@ -109,6 +120,75 @@ const parameterHints: Record<string, string> = {
   qwen_voice: "ttsQwenVoiceHint",
   qwen_workspace_id: "ttsQwenWorkspaceHint",
 };
+
+export function parameterLabel(
+  key: string,
+  property: Property,
+  t: ReturnType<typeof useLocale>["t"],
+) {
+  return (
+    property.title ||
+    (parameterLabels[key] && t(parameterLabels[key])) ||
+    (property.format === "profile_id" ? t("selectVoice") : key)
+  );
+}
+
+function JsonParameterInput({
+  value,
+  type,
+  change,
+}: {
+  value: unknown;
+  type: "array" | "object";
+  change: (value: unknown) => void;
+}) {
+  const { t } = useLocale();
+  const serialized = typeof value === "string" ? value : JSON.stringify(value);
+  const [text, setText] = useState(serialized ?? "");
+  useEffect(() => {
+    setText((previous) => {
+      try {
+        if (JSON.stringify(JSON.parse(previous)) === serialized)
+          return previous;
+      } catch {
+        // Preserve invalid input while the parent still holds the same draft.
+      }
+      return serialized ?? "";
+    });
+  }, [serialized]);
+  const invalid = typeof value === "string";
+  return (
+    <>
+      <textarea
+        value={text}
+        rows={3}
+        aria-invalid={invalid || undefined}
+        onChange={(event) => {
+          const draft = event.target.value;
+          setText(draft);
+          try {
+            const parsed = JSON.parse(draft);
+            const valid =
+              type === "array"
+                ? Array.isArray(parsed)
+                : parsed !== null &&
+                  typeof parsed === "object" &&
+                  !Array.isArray(parsed);
+            change(valid ? parsed : draft);
+          } catch {
+            change(draft);
+          }
+        }}
+      />
+      {invalid && (
+        <small role="alert" className="error">
+          {t("workbenchInvalidJson")}
+        </small>
+      )}
+    </>
+  );
+}
+
 export function Fields({
   schema,
   values,
@@ -118,6 +198,7 @@ export function Fields({
   assetOptions = { fields: {} },
   disabled = false,
   compact = false,
+  showPolicy = true,
 }: {
   schema: Schema;
   values: Record<string, unknown>;
@@ -127,21 +208,22 @@ export function Fields({
   assetOptions?: AssetOptions;
   disabled?: boolean;
   compact?: boolean;
+  showPolicy?: boolean;
 }) {
   const { t, language } = useLocale();
   return (
     <fieldset className="fields" disabled={disabled}>
       {Object.entries(visibleSchema(schema, values).properties).map(
         ([key, p]) => {
-          const value = values[key] ?? p.default ?? "";
+          const value = key in values ? values[key] : (p.default ?? "");
           const hint = parameterHints[key]
             ? t(parameterHints[key])
             : p.description;
-          const enumLabel = (option: string) => {
-            const label = p.enum_labels?.[option];
+          const enumLabel = (option: unknown) => {
+            const label = p.enum_labels?.[String(option)];
             return typeof label === "string"
               ? label
-              : label?.[language] || label?.en || option;
+              : label?.[language] || label?.en || String(option);
           };
           const change = (v: unknown) => set({ ...values, [key]: v });
           const isAsset = p.format === "asset_id";
@@ -151,25 +233,25 @@ export function Fields({
             (p.format === "profile_id"
               ? profiles.map((v) => v.profile_id)
               : null);
+          const selectedIndex =
+            options?.findIndex((option) => Object.is(option, value)) ?? -1;
           const invalidAsset =
             isAsset &&
             !!value &&
             !assetOptions.loading &&
             !assetOptions.failed &&
-            !options?.includes(String(value));
+            selectedIndex < 0;
           return (
             <label key={key} title={compact ? hint : undefined}>
               <span>
-                {p.title ||
-                  (parameterLabels[key] && t(parameterLabels[key])) ||
-                  (p.format === "profile_id" ? t("selectVoice") : key)}
+                {parameterLabel(key, p, t)}
                 {schema.required?.includes(key) && " *"}
                 <small>
                   {[
                     p.unit,
-                    p.apply_policy === "hot"
+                    showPolicy && p.apply_policy === "hot"
                       ? t("hot")
-                      : p.apply_policy === "reprepare"
+                      : showPolicy && p.apply_policy === "reprepare"
                         ? t("reprepare")
                         : "",
                   ]
@@ -194,21 +276,21 @@ export function Fields({
               ) : options ? (
                 <select
                   value={
-                    isAsset && !options.includes(String(value))
-                      ? ""
-                      : String(value)
+                    selectedIndex < 0 ? "" : String(options[selectedIndex])
                   }
                   required={schema.required?.includes(key)}
                   disabled={
                     isAsset && (assetOptions.loading || assetOptions.failed)
                   }
                   onChange={(e) => {
-                    const selected = choices.find(
-                      (c) => c.sha256 === e.target.value,
+                    const index = options.findIndex(
+                      (value) => String(value) === e.target.value,
                     );
+                    const option = index < 0 ? "" : options[index];
+                    const selected = choices.find((c) => c.sha256 === option);
                     set({
                       ...values,
-                      [key]: e.target.value,
+                      [key]: option,
                       ...(isAsset && selected?.profile_id
                         ? { profile_id: selected.profile_id }
                         : {}),
@@ -225,8 +307,8 @@ export function Fields({
                       ? t("automaticAsset")
                       : t("select")}
                   </option>
-                  {options.map((o) => (
-                    <option key={o} value={o}>
+                  {options.map((o, index) => (
+                    <option key={String(o) + index} value={String(o)}>
                       {isAsset
                         ? choices.find((v) => v.sha256 === o)?.profile_id
                           ? t("initializedAsset", {
@@ -239,6 +321,14 @@ export function Fields({
                     </option>
                   ))}
                 </select>
+              ) : p.type === "array" || p.type === "object" ? (
+                <JsonParameterInput
+                  value={value}
+                  type={p.type}
+                  change={change}
+                />
+              ) : p.type === "null" ? (
+                <output>null</output>
               ) : (
                 <input
                   type={
@@ -256,7 +346,7 @@ export function Fields({
                     p.multipleOf ??
                     (p.type === "integer" ? 1 : "any")
                   }
-                  value={String(value)}
+                  value={String(value ?? "")}
                   required={schema.required?.includes(key)}
                   onChange={(e) =>
                     change(

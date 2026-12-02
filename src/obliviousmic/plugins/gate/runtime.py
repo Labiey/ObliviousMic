@@ -37,7 +37,13 @@ class Gate(Primitive):
                 "integer", 200, minimum=0, maximum=1000, multipleOf=10, unit="ms"
             ),
             "control_timeout_ms": parameter(
-                "number", 0, "hot", minimum=0, maximum=60000, unit="ms"
+                "number",
+                0,
+                "hot",
+                minimum=0,
+                maximum=60000,
+                unit="ms",
+                workbench_control="knob",
             ),
             "max_wait_ms": parameter(
                 "number",

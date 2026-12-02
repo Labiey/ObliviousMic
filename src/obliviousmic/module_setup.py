@@ -62,26 +62,30 @@ class ModuleSetup:
         try:
             with self.lock:
                 cached = self.verified_assets.get(digest)
-                if cached:
-                    path, signature = cached
-                    stat = path.stat()
-                    if (stat.st_size, stat.st_mtime_ns) == signature:
-                        return digest
-                path = Path(self.assets.resolve(digest))
+            if cached:
+                path, signature = cached
                 stat = path.stat()
+                if (stat.st_size, stat.st_mtime_ns) == signature:
+                    return digest
+            # Hashing a large model must not hold up unrelated resource lookups.
+            path = Path(self.assets.resolve(digest))
+            stat = path.stat()
+            with self.lock:
                 self.verified_assets[digest] = (path, (stat.st_size, stat.st_mtime_ns))
             return digest
         except (OSError, ValueError):
             return None
 
     def bind(self, module_id, role, asset_id):
-        registration = self.registry.get(module_id)
+        return self._bind(self.registry.get(module_id), role, asset_id)
+
+    def _bind(self, registration, role, asset_id):
         if not any(x["id"] == role for x in registration.resources):
             raise ValueError("unknown module resource role")
         self.assets.resolve(asset_id)
         with self.lock:
             data = self.bindings()
-            data.setdefault(module_id, {})[role] = asset_id
+            data.setdefault(registration.manifest.module_id, {})[role] = asset_id
             atomic_json(self.path, data)
         return asset_id
 
@@ -296,7 +300,14 @@ class ModuleSetup:
     def status(
         self, module_id, profile_id=None, settings=None, *, version=None, ignore_configuration=False
     ):
-        registration = self.registry.get(module_id, version)
+        return self._status(
+            self.registry.get(module_id, version),
+            profile_id,
+            settings,
+            ignore_configuration=ignore_configuration,
+        )
+
+    def _status(self, registration, profile_id=None, settings=None, *, ignore_configuration=False):
         values = registration.settings(settings or {})
         profile_id = values.get("profile_id") or profile_id
         setup = registration.setup
@@ -331,6 +342,7 @@ class ModuleSetup:
         missing = []
         if profile_id:
             self.profiles.get(profile_id)
+            module_id = registration.manifest.module_id
             for kind in artifacts:
                 try:
                     self._profile_artifact(profile_id, module_id, kind)
@@ -449,15 +461,17 @@ class ModuleSetup:
                     self._download_resource(item, job, i, len(resources))
                 )
             job.checkpoint()
-            yield lambda: self.prepare(module_id, job, downloaded=downloaded)
+            yield lambda registration: self._prepare_resources(registration, job, downloaded)
 
-    def prepare(self, module_id, job, *, downloaded=None):
-        registration = self.registry.get(module_id)
+    def prepare(self, module_id, job):
+        return self._prepare_resources(self.registry.get(module_id), job, {})
+
+    def _prepare_resources(self, registration, job, downloaded):
         for i, item in enumerate(registration.resources):
             job.checkpoint()
             if self.resource(registration, item["id"]) or not item.get("auto_download"):
                 continue
-            staged = (downloaded or {}).get(item["id"])
+            staged = downloaded.get(item["id"])
             with (
                 nullcontext(staged)
                 if staged is not None
@@ -474,7 +488,7 @@ class ModuleSetup:
                         source_url=item["source_url"],
                         asset_format=item.get("format", "onnx"),
                     )
-                    self.bind(module_id, item["id"], item["sha256"])
+                    self._bind(registration, item["id"], item["sha256"])
 
                 job.commit(publish)
-        return {"resources": self.status(module_id)["resources"]}
+        return {"resources": self._status(registration)["resources"]}

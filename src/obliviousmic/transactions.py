@@ -12,6 +12,7 @@ from math import ceil, gcd
 from pathlib import Path
 from threading import RLock
 from time import monotonic
+from weakref import WeakKeyDictionary
 
 import numpy as np
 
@@ -117,6 +118,13 @@ class Transaction:
         }
 
 
+@dataclass(frozen=True)
+class ParameterUpdate:
+    before: int
+    saved_settings: dict | None
+    preset_id: str | None
+
+
 class TransactionManager:
     def __init__(
         self,
@@ -153,8 +161,10 @@ class TransactionManager:
         self.verifying = None
         self.previous = None
         self.persistence = None
-        self.hot = {}
-        self.hot_presets = {}
+        # Scope queued changes and the persistent baseline to the actual adapter.
+        self.hot = WeakKeyDictionary()
+        self.temporary_baselines = WeakKeyDictionary()
+        self.temporary_presets = WeakKeyDictionary()
         self.events = deque(maxlen=128)
         self.graph_name = None
         self.source_token = None
@@ -214,7 +224,9 @@ class TransactionManager:
                 for node in graph["nodes"]:
                     target = adapters(self.active).get(node["id"])
                     if target:
-                        node["settings"] = dict(target.settings)
+                        node["settings"] = dict(
+                            self.temporary_baselines.get(target, target.settings)
+                        )
                         if target.parameter_preset_id:
                             node["preset_id"] = target.parameter_preset_id
             return graph
@@ -919,14 +931,19 @@ class TransactionManager:
                 ),
             }
 
-    def update_parameters(self, node_id, change, *, expected_revision, preset_id=None):
+    def update_parameters(
+        self, node_id, change, *, expected_revision, preset_id=None, persist=True
+    ):
         with self.lock:
             target = self._parameter_target(node_id)
-            target.registration.settings({**target.settings, **change})
+            settings = dict(target.settings)
+            baseline = self.temporary_baselines.get(target, settings)
+            saved = target.registration.settings({**baseline, **change}) if persist else None
             self.active.update_parameters(node_id, change, expected_revision=expected_revision)
-            self.hot[node_id] = (expected_revision, dict(change))
+            self.hot[target] = ParameterUpdate(expected_revision, saved, preset_id)
+            if not persist:
+                self.temporary_baselines.setdefault(target, settings)
             if preset_id is not None:
-                self.hot_presets[node_id] = preset_id
                 # Cloud nodes may receive no more messages before shutdown.
                 # Persist the validated next-request configuration now, without
                 # waiting for another process call or modifying an in-flight one.
@@ -936,44 +953,45 @@ class TransactionManager:
                     node_id,
                     {
                         "parameter_revision": expected_revision + 1,
-                        "settings": {**target.settings, **change},
+                        "settings": saved,
                         "preset_id": preset_id,
                         "effective_from": None,
                         "pending": True,
                     },
                 )
+                self.temporary_presets.pop(target, None)
 
     def _observe_hot(self):
         if not self.hot or isinstance(self.active, SafeGraph):
             return
-        targets = adapters(self.active)
-        for key, (before, _change) in list(self.hot.items()):
-            target = targets[key]
-            if target.parameter_revision > before:
-                preset_id = self.hot_presets.pop(key, None) or target.parameter_preset_id
-                if preset_id:
-                    target.parameter_preset_id = preset_id
-                media = target.last_parameter_media
-                record = {
-                    "parameter_revision": target.parameter_revision,
-                    "settings": target.settings,
-                    "effective_from": [media.numerator, media.denominator]
-                    if media is not None
-                    else None,
-                }
-                if preset_id:
-                    record["preset_id"] = preset_id
+        for key, target in adapters(self.active).items():
+            update = self.hot.get(target)
+            if update is None or target.parameter_revision <= update.before:
+                continue
+            preset_id = update.preset_id or target.parameter_preset_id
+            if preset_id:
+                target.parameter_preset_id = preset_id
+            media = target.last_parameter_media
+            event = {
+                "parameter_revision": target.parameter_revision,
+                "effective_from": [media.numerator, media.denominator]
+                if media is not None
+                else None,
+            }
+            if preset_id:
+                event["preset_id"] = preset_id
+            if update.saved_settings is not None:
+                if target in self.temporary_baselines:
+                    self.temporary_baselines[target] = update.saved_settings
                 self.control.submit(
-                    self.store.save_parameters, self.compiled.graph_id, self.revision, key, record
+                    self.store.save_parameters,
+                    self.compiled.graph_id,
+                    self.revision,
+                    key,
+                    {**event, "settings": update.saved_settings},
                 )
-                self.events.append(
-                    {
-                        "kind": "parameters_applied",
-                        "node_id": key,
-                        **{k: v for k, v in record.items() if k != "settings"},
-                    }
-                )
-                del self.hot[key]
+            self.events.append({"kind": "parameters_applied", "node_id": key, **event})
+            del self.hot[target]
 
     def restore(self):
         record = self.store.load_stable()

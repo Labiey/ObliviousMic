@@ -41,6 +41,9 @@
               "restart"
             ]
           },
+          "workbench_control": {
+            "enum": ["fader", "knob", "field"]
+          },
           "unit": {
             "type": "string"
           },
@@ -81,7 +84,23 @@
               ]
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {"required": ["workbench_control"]},
+            "then": {"properties": {"apply_policy": {"const": "hot"}}}
+          },
+          {
+            "if": {
+              "required": ["workbench_control"],
+              "properties": {"workbench_control": {"enum": ["fader", "knob"]}}
+            },
+            "then": {
+              "required": ["minimum", "maximum"],
+              "properties": {"type": {"enum": ["number", "integer"]}}
+            }
+          }
+        ]
       }
     }
   }

@@ -72,6 +72,7 @@ class EndpointDeviceHost:
         self.state, self.error = "stopped", None
         self.stop_event, self.wake = Event(), Event()
         self.worker = None
+        self.session_id = None
         self.session_runtime = None
         self.inputs, self.outputs = {}, {}
         self.source_diagnostics = {}
@@ -388,6 +389,7 @@ class EndpointDeviceHost:
         plan = self.manager.compiled
         budgets = self._playback_budgets(plan)
         self.state, self.error = "starting", None
+        self.session_id = None
         self.failure_diagnostics = None
         self.failure = None
         self.worker_iterations = 0
@@ -539,6 +541,7 @@ class EndpointDeviceHost:
             if self.stop_event.is_set():
                 raise ValueError(self.error or "device_start_failed")
             self.playout_started_at = monotonic()
+            self.session_id = uuid.uuid4().hex
             self._open_progress("running")
             record("endpoint_session_start", **self.manager.diagnostic_context())
             return self.report()
@@ -1171,6 +1174,7 @@ class EndpointDeviceHost:
     def report(self):
         return {
             "graph_id": self.manager.compiled.graph_id if self.manager.compiled else None,
+            "session_id": self.session_id if self.state == "running" else None,
             "source_diagnostics": dict(self.source_diagnostics),
             "applications": {
                 key: item["stream"].report()

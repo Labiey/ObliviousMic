@@ -10,6 +10,13 @@ SDK 与 OwnerMic 工程独立；插件通过 `ModuleRegistration(Manifest, setti
 `{"azure": {"zh-CN": "Azure 翻译", "en": "Azure Translator", "ja": "Azure 翻訳"}}`。
 也可直接提供字符串标签。WebUI 按当前语言、英文、枚举原值依次回退；保存的仍是原始枚举值。
 
+实时音频工作台只读取运行实例所用版本的 `apply_policy: "hot"` 字段，并用
+`visible_when` 判断当前配置下适用的字段。可通过可选的 `workbench_control` 标注快捷控件。
+`"field"` 使用标准输入框、下拉或开关。`"fader"` 和 `"knob"` 分别提供竖向推子和横向拖动的旋钮，
+适用于有 `minimum` 和 `maximum` 的数值字段，步长可用 `ui_step` 指定。
+有适用的快捷控件时，卡片显示这些控件和「全部 N 项」，展开后可调节所有适用的实时参数。
+省略注解时，卡片直接显示所有适用的实时参数。注解沿用已有的 `update_parameters()` 调用与校验。
+
 Audio 使用连续 `float32 [frames, channels]`、确定的 AudioFormat、有理数秒 `Fraction` 的
 media_start、stream_id、epoch_id、sequence、flags。输入视图只读，消费者输出自行拥有的缓冲。
 Metadata 描述观察区间和 availability monotonic time；Control 描述生效媒体时间和迟到策略。

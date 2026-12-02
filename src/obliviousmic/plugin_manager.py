@@ -274,23 +274,11 @@ class PluginManager:
                     raise FileExistsError("plugin version already installed")
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 os.rename(stage, destination)
-                before = copy.deepcopy(self.installed)
-                previous = next(
-                    (
-                        r["version"]
-                        for r in before
-                        if r["module_id"] == description.module_id and r["active"]
-                    ),
-                    None,
-                )
-                registered = False
                 try:
                     registration = self._load(destination, description)
                     import_resources(self.root, destination, resources)
-                    self.registry.register(registration)
-                    registered = True
                     if prepare is not None:
-                        prepare()
+                        prepare(registration)
                     record = {
                         "module_id": description.module_id,
                         "version": doc["module_version"],
@@ -306,18 +294,19 @@ class PluginManager:
                     }
                     if source is not None:
                         record["source"] = copy.deepcopy(source)
-                    for old in self.installed:
+                    updated = copy.deepcopy(self.installed)
+                    for old in updated:
                         if old["module_id"] == record["module_id"]:
                             old["active"] = False
-                    self.installed.append(record)
-                    atomic_json(self.index, self.installed)
+                    updated.append(record)
+                    # Graphs can prepare while installation runs. Expose the new
+                    # version only after its resources and installed index are ready.
+                    self.registry.register(
+                        registration, persist=lambda: atomic_json(self.index, updated)
+                    )
+                    self.installed = updated
                     return record
                 except Exception:
-                    self.installed = before
-                    if registered:
-                        self.registry.remove(description.module_id, doc["module_version"])
-                        if previous:
-                            self.registry.activate(description.module_id, previous)
                     shutil.rmtree(destination)
                     raise
         finally:

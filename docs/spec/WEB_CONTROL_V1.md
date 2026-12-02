@@ -19,6 +19,10 @@ React + XYFlow 展示 Audio／Metadata／Control 端口。前端检查类型、�
 图历史有界，拖动预览合为一步，Ctrl+Z／重做修改草稿；输入框保持浏览器自身编辑行为。
 节点 position{x,y} 保存布局。草稿与活动 revision 独立，事务带 expected_revision，warm 默认，cold 明确选择。
 实时参数使用 parameter_revision；Schema 驱动类型、enum、unit、min/max、secret/private、apply_policy。
+处理图运行端点会话时可打开实时音频工作台。`GET /endpoint-devices/parameters` 读取当前运行实例的实时设置，
+密钥输入框留空。原 `PATCH /nodes/{id}/parameters` 携带快照返回的 `session_id` 时，
+将调整排队到下一数据块，限本次会话。保存时，`PUT /endpoint-devices/parameters` 核对会话、
+草稿和参数表的修订号，只覆盖编辑过的字段。共享表更改会在引用它的处理图下次应用时读取。
 Profile/Asset 使用选择器，动作由模块声明生成。CAM++／BSRNN 算法和动作属于模块，核心只提供能力与调度。
 
 ModuleAction 声明 id/label/settings_schema/permissions/handler；ActionContext 提供 job/workdir/capabilities。

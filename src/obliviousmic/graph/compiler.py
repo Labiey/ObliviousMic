@@ -274,7 +274,7 @@ class GraphCompiler:
                 {
                     "instance_id": key,
                     "manifest": reg.manifest.document,
-                    "settings_schema": reg.settings_schema,
+                    "settings_schema": reg.graph_settings_schema,
                 }
             )
             current = output_fmt

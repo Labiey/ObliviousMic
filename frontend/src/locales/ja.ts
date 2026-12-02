@@ -1224,5 +1224,43 @@ const ja: Record<keyof typeof zh, string> = {
     "デバイスを停止し、グラフ／デバイスの処理完了後に選択を変更してください",
   deviceBindingsChanged:
     "デバイス選択または現在のグラフが別の操作で変更されました。更新して再選択してください",
+  workbenchTitle: "リアルタイム音声ワークベンチ",
+  parameterTargetLufs: "目標ラウドネス",
+  parameterOutputGain: "出力ゲイン",
+  parameterInferenceSilence: "推論の無音しきい値",
+  parameterAzureVoice: "Azure の音声",
+  workbenchStartFirst: "エンドポイントセッションを開始すると開けます",
+  workbenchAudio: "音声処理",
+  workbenchSpeech: "音声認識とテキスト",
+  workbenchParameters: "リアルタイム設定",
+  workbenchAllFields: "全 {count} 項目",
+  workbenchCurrentParameters: "現在の実行設定",
+  workbenchPresetNeedsApply: "再適用が必要",
+  workbenchUnsaved: "保存済みの設定と異なります",
+  workbenchEmpty:
+    "このセッションにリアルタイム調整に対応するモジュールはありません。",
+  workbenchNoVisible: "現在の設定で調整できる項目はありません。",
+  workbenchExactValue: "{label}の数値入力",
+  workbenchGraphTarget: "現在のグラフに保存",
+  workbenchTemporaryOnly: "セッション内の調整のみ",
+  workbenchNoSaveTarget:
+    "保存済みのノード、バージョン、またはプリセットが実行中のグラフと異なります。リアルタイム調整は可能です。",
+  workbenchCounts: "切替待ち {apply} ノード · 保存待ち {save} ノード",
+  workbenchPending: "次の入力を受け取ると反映します。",
+  workbenchApplied: "現在のセッションに反映しました。",
+  workbenchSaved: "保存しました。処理グラフを再適用すると読み込まれます。",
+  workbenchApply: "リアルタイム設定を切り替える",
+  workbenchSave: "現在の設定を保存",
+  workbenchConfirmPreset:
+    "{names} の変更項目を上書きしますか？ これらのプリセットを参照するグラフは、次回の適用時に変更を読み込みます。",
+  workbenchSharedConflict:
+    "同じプリセットの項目に複数のノードから異なる値が設定されています。値を合わせてから保存してください。",
+  workbenchRevisionConflict:
+    "実行中の値が変更されたか、反映待ちです。現在の値を読み込んで再試行してください。",
+  workbenchSessionChanged:
+    "エンドポイントセッションが終了または切り替わりました。",
+  workbenchInvalidValues: "表示された項目の値と範囲を確認してください。",
+  workbenchInvalidJson: "項目の型に合った JSON を入力してください。",
+  workbenchReload: "実行中の値を読み込む",
 };
 export default ja;

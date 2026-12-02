@@ -30,6 +30,7 @@ from obliviousmic.sdk.errors import PublicModuleError
 from obliviousmic.storage import contained
 from obliviousmic.workspaces import LANGUAGES, ConfigurationConflict
 
+from . import live_parameters
 from .health import add_health_routes
 from .service import WebService
 
@@ -682,9 +683,16 @@ def create_app(service=None, *, token=None, root=None, static_directory=None, al
     def parameters(node_id: str, request: Request, payload: dict):
         with service.control_lock:
             service.expect_workspace(request.headers.get("X-Workspace-Id"))
-            service.manager.update_parameters(
-                node_id, payload["change"], expected_revision=payload["expected_revision"]
-            )
+            session_only = "session_id" in payload
+            with service.manager.lock:
+                if session_only:
+                    live_parameters.apply(service, node_id, payload)
+                else:
+                    service.manager.update_parameters(
+                        node_id,
+                        payload["change"],
+                        expected_revision=payload["expected_revision"],
+                    )
         return {"pending": True}
 
     @app.get("/api/v1/nodes/{node_id}/parameters")
@@ -1089,6 +1097,22 @@ def create_app(service=None, *, token=None, root=None, static_directory=None, al
             service.expect_workspace(request.headers.get("X-Workspace-Id"))
             host = endpoint_device_host()
             return service.jobs.submit("endpoint_device_stop", lambda ctx: ctx.commit(host.stop))
+
+    @app.get("/api/v1/endpoint-devices/parameters")
+    def get_live_workbench(request: Request):
+        with service.control_lock:
+            service.expect_workspace(request.headers.get("X-Workspace-Id"))
+            return JSONResponse(
+                live_parameters.snapshot(service), headers={"Cache-Control": "no-store"}
+            )
+
+    @app.put("/api/v1/endpoint-devices/parameters")
+    def save_live_workbench(request: Request, payload: dict):
+        with service.control_lock:
+            service.expect_workspace(request.headers.get("X-Workspace-Id"))
+            return JSONResponse(
+                live_parameters.save(service, payload), headers={"Cache-Control": "no-store"}
+            )
 
     @app.post("/api/v1/endpoint-devices/text/{endpoint}")
     def send_endpoint_text(endpoint: str, request: Request, payload: dict):

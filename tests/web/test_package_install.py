@@ -17,7 +17,7 @@ from tests.web.test_api import bundle, client, login, wait
 from tests.web.test_themes import package
 
 
-def environment(tmp_path, *, version="1.0.0", prepare_failure=False):
+def environment(tmp_path, *, version="1.0.0"):
     path = bundle(tmp_path / (version + ".zip"), version)
     with zipfile.ZipFile(path) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
@@ -68,10 +68,6 @@ def environment(tmp_path, *, version="1.0.0", prepare_failure=False):
     )
     manager = PluginManager(tmp_path / "data", ModuleRegistry(), in_use=lambda *_: True)
 
-    def prepare(*_):
-        if prepare_failure:
-            raise ValueError("fixture resource preparation failed")
-
     def opener(request, **_):
         assert "Authorization" not in request.headers
         response = io.BytesIO(data)
@@ -83,7 +79,7 @@ def environment(tmp_path, *, version="1.0.0", prepare_failure=False):
         search,
         manager,
         None,
-        SimpleNamespace(installation=lambda *_: nullcontext(prepare)),
+        SimpleNamespace(installation=lambda *_: nullcontext(None)),
         opener=opener,
     )
     job = SimpleNamespace(checkpoint=lambda: None, commit=lambda fn: fn())
@@ -167,14 +163,36 @@ def test_bad_or_changed_packages_are_rejected_before_code_import(tmp_path, monke
     assert manager.discover() == []
 
 
-def test_failed_resource_preparation_rolls_back_code_even_while_uninstall_is_blocked(tmp_path):
-    installer, manager, selected, source, job, path = environment(tmp_path, prepare_failure=True)
-    with pytest.raises(ValueError, match="preparation failed"):
+@pytest.mark.parametrize("failed_phase", ["prepare", "index"])
+def test_failed_upgrade_keeps_previous_version_available(tmp_path, monkeypatch, failed_phase):
+    installer, manager, selected, _, job, _ = environment(tmp_path, version="2.0.0")
+    mid = selected["package_id"]
+    manager.install(bundle(tmp_path / "old.zip"), trusted=True, source=selected["source"])
+    previous = manager.registry.get(mid)
+    installed = manager.discover()
+    saved = manager.index.read_bytes()
+
+    def prepare(registration):
+        assert registration.manifest.document["module_version"] == "2.0.0"
+        assert manager.registry.get(mid) is previous
+        with pytest.raises(ValueError, match="not registered"):
+            manager.registry.get(mid, "2.0.0")
+        if failed_phase == "prepare":
+            raise OSError("fixture installation failure")
+
+    def cannot_write(*_):
+        raise OSError("fixture installation failure")
+
+    installer.setup.installation = lambda *_: nullcontext(prepare)
+    if failed_phase == "index":
+        monkeypatch.setattr("obliviousmic.plugin_manager.atomic_json", cannot_write)
+    with pytest.raises(OSError, match="fixture installation failure"):
         installer.install("selection", job, trusted=True)
-    assert manager.discover() == []
-    assert not (manager.folder / "example.gain/1.0.0").exists()
-    with pytest.raises(ValueError):
-        manager.registry.get("example.gain")
+    assert manager.discover() == installed and manager.index.read_bytes() == saved
+    assert manager.registry.get(mid) is previous
+    assert not (manager.folder / mid / "2.0.0").exists()
+    with pytest.raises(ValueError, match="not registered"):
+        manager.registry.get(mid, "2.0.0")
 
 
 def test_unknown_installed_origin_is_not_taken_over_by_a_search_result(tmp_path):

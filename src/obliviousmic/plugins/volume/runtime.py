@@ -20,7 +20,14 @@ class Volume(Primitive):
     SCHEMA = settings(
         {
             "volume": parameter(
-                "number", 1.0, "hot", minimum=0, maximum=10, format="perceived_volume", ui_step=0.01
+                "number",
+                1.0,
+                "hot",
+                minimum=0,
+                maximum=10,
+                format="perceived_volume",
+                ui_step=0.01,
+                workbench_control="fader",
             ),
             "smoothing_ms": parameter("number", 20, minimum=0, maximum=1000, unit="ms"),
             "limiter_enabled": parameter("boolean", True),

@@ -85,7 +85,14 @@ class Merge(Primitive):
                 for i in range(1, 9)
             },
             "normalize": parameter("boolean", True, "hot"),
-            "gain": parameter("number", 1.0, "hot", minimum=-2, maximum=2),
+            "gain": parameter(
+                "number",
+                1.0,
+                "hot",
+                minimum=-2,
+                maximum=2,
+                workbench_control="fader",
+            ),
             "max_hold_frames": parameter(
                 "integer", 65536, minimum=1, maximum=MAX_OVERLAY_QUEUE_FRAMES
             ),

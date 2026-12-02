@@ -7,6 +7,7 @@
       "type": "number",
       "default": -18.0,
       "apply_policy": "hot",
+      "workbench_control": "knob",
       "private": false,
       "secret": false,
       "minimum": -100,

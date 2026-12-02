@@ -816,7 +816,8 @@ const en: Record<keyof typeof zh, string> = {
   runtimeFailureTime: "Time {time}",
   mergeInputLate:
     "Audio input arrived late. Silence was inserted for that input.",
-  mergeOverlayDropped: "The mix queue is full. This generated audio was dropped.",
+  mergeOverlayDropped:
+    "The mix queue is full. This generated audio was dropped.",
   runtimeFailureGraph: "Graph execution failed",
   runtimeFailureDeadline: "Node processing timed out",
   runtimeFailureBackpressure: "Node processing queue fell behind",
@@ -1240,5 +1241,44 @@ const en: Record<keyof typeof zh, string> = {
     "Stop devices and wait for pending graph/device tasks before changing selections",
   deviceBindingsChanged:
     "Device selections or the current graph changed elsewhere. Refresh and select again",
+  workbenchTitle: "Live audio workbench",
+  parameterTargetLufs: "Target loudness",
+  parameterOutputGain: "Output gain",
+  parameterInferenceSilence: "Inference silence floor",
+  parameterAzureVoice: "Azure voice",
+  workbenchStartFirst: "Start an endpoint session to open the workbench",
+  workbenchAudio: "Audio processing",
+  workbenchSpeech: "Speech and text",
+  workbenchParameters: "Live parameters",
+  workbenchAllFields: "All {count} parameters",
+  workbenchCurrentParameters: "Current runtime settings",
+  workbenchPresetNeedsApply: "Reapply required",
+  workbenchUnsaved: "Differs from the saved configuration",
+  workbenchEmpty: "The current session has no modules with live parameters.",
+  workbenchNoVisible:
+    "The current configuration has no applicable live parameters.",
+  workbenchExactValue: "Exact value for {label}",
+  workbenchGraphTarget: "Save to current graph",
+  workbenchTemporaryOnly: "Session changes only",
+  workbenchNoSaveTarget:
+    "The saved node, version or preset differs from the running graph. Only live changes are available.",
+  workbenchCounts: "{apply} nodes to switch · {save} nodes to save",
+  workbenchPending: "Queued for the next input.",
+  workbenchApplied: "The changes are active in this session.",
+  workbenchSaved:
+    "Saved. Apply the processing graph again to load these settings.",
+  workbenchApply: "Switch live parameters now",
+  workbenchSave: "Save current settings",
+  workbenchConfirmPreset:
+    "Overwrite the edited fields in {names}? Graphs using these presets will read the changes the next time they are applied.",
+  workbenchSharedConflict:
+    "Multiple nodes set different values for a field in the same preset. Match the values before saving.",
+  workbenchRevisionConflict:
+    "The running settings have changed or an update is queued. Read the current values and try again.",
+  workbenchSessionChanged: "The endpoint session has stopped or changed.",
+  workbenchInvalidValues:
+    "Check the indicated parameters and their allowed ranges.",
+  workbenchInvalidJson: "Enter JSON matching this parameter's type.",
+  workbenchReload: "Read current live values",
 };
 export default en;

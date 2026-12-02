@@ -18,7 +18,7 @@ export type Property = {
   title?: string;
   description?: string;
   default?: unknown;
-  enum?: string[];
+  enum?: (string | number | boolean | null)[];
   enum_labels?: Record<string, string | Record<string, string>>;
   minimum?: number;
   maximum?: number;
@@ -29,6 +29,7 @@ export type Property = {
   secret?: boolean;
   private?: boolean;
   advanced?: boolean;
+  workbench_control?: "field" | "fader" | "knob";
   ui_step?: number;
   visible_when?: Conditions;
 };

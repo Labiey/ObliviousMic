@@ -41,6 +41,37 @@ def wav():
     return output.getvalue()
 
 
+@pytest.mark.parametrize(
+    ("suffix", "channels", "expected"),
+    [
+        ("wav", (0.5,), 0.5),
+        ("wav", (0.0, 0.5), 0.25),
+        ("flac", (0.5, -0.25), 0.125),
+    ],
+)
+def test_enrollment_audio_downmixes_uploaded_channels(tmp_path, suffix, channels, expected):
+    path = tmp_path / f"enrollment.{suffix}"
+    samples = np.tile(channels, (1600, 1))
+    sf.write(path, samples, 16000, subtype="PCM_16")
+    service = WebService(tmp_path / "data")
+    try:
+        mono = service._audio(service.register_upload(path))
+        np.testing.assert_array_equal(mono, np.full(1600, expected, np.float32), strict=True)
+    finally:
+        service.close()
+
+
+def test_enrollment_audio_rejects_invalid_samples_in_either_channel(tmp_path):
+    path = tmp_path / "enrollment.wav"
+    sf.write(path, np.tile((0.0, 1.5), (1600, 1)), 16000, subtype="FLOAT")
+    service = WebService(tmp_path / "data")
+    try:
+        with pytest.raises(ValueError, match="invalid enrollment PCM"):
+            service._audio(service.register_upload(path))
+    finally:
+        service.close()
+
+
 def test_setup_import_rejects_unknown_resource_without_creating_a_job(tmp_path):
     service = WebService(tmp_path)
     with client(service) as c:

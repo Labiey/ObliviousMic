@@ -7,11 +7,15 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
+from obliviousmic.endpoint_devices import EndpointDeviceHost
 from obliviousmic.jobs import JobManager
 from obliviousmic.web.service import WebService
+from tests.graph.test_endpoints import graph
 from tests.web.test_api import bundle, client, login, wait
+from tests.web.test_endpoint_devices import Backend, until
 from tests.web.test_themes import package
 
 
@@ -41,8 +45,10 @@ def test_publication_keeps_jobs_responsive_and_waiting_commit_cancellable(tmp_pa
             two = requests.submit(jobs.submit, "package_install", second).result(timeout=3)
             assert waiting.wait(3)
             assert jobs.cancel(two["job_id"])["phase"] == "cancelling"
-            control = jobs.submit("device_stop", lambda ctx: "responsive")
-            jobs.futures[control["job_id"]].result(timeout=3)
+            for kind in ("graph_transaction", "endpoint_device_start", "device_stop"):
+                control = jobs.submit(kind, lambda ctx: ctx.commit(lambda: "responsive"))
+                jobs.futures[control["job_id"]].result(timeout=3)
+                assert jobs.get(control["job_id"])["state"] == "completed"
         release.set()
         jobs.futures[one["job_id"]].result(timeout=3)
         jobs.futures[two["job_id"]].result(timeout=3)
@@ -54,7 +60,7 @@ def test_publication_keeps_jobs_responsive_and_waiting_commit_cancellable(tmp_pa
 
 
 def test_install_pool_is_bounded_and_same_package_reuses_active_job(tmp_path):
-    jobs = JobManager(root=tmp_path, installation_workers=2)
+    jobs = JobManager(root=tmp_path, max_active=3, installation_workers=2)
     started = [Event(), Event()]
     release = Event()
 
@@ -74,10 +80,12 @@ def test_install_pool_is_bounded_and_same_package_reuses_active_job(tmp_path):
         assert started[1].wait(3)
         queued = jobs.submit("package_install", lambda ctx: None)
         assert jobs.get(queued["job_id"])["state"] == "queued"
-        # Install downloads do not occupy the device/control executor.
-        control = jobs.submit("device_stop", lambda ctx: None)
-        jobs.futures[control["job_id"]].result(timeout=3)
-        assert jobs.get(control["job_id"])["state"] == "completed"
+        with pytest.raises(ValueError, match="installation job queue is full"):
+            jobs.submit("package_install", lambda ctx: None)
+        for kind in ("graph_transaction", "endpoint_device_start", "device_stop"):
+            control = jobs.submit(kind, lambda ctx: None)
+            jobs.futures[control["job_id"]].result(timeout=3)
+            assert jobs.get(control["job_id"])["state"] == "completed"
         jobs.cancel(queued["job_id"])
         release.set()
         for record in (one, two, queued):
@@ -142,6 +150,86 @@ def remote_module(tmp_path, name):
         },
     }
     return selected, data, model, resource, path
+
+
+@pytest.mark.parametrize("paused_phase", ["download", "prepare"])
+def test_graph_can_be_created_applied_and_run_during_install(tmp_path, paused_phase):
+    service = WebService(tmp_path / "data")
+    selected, data, model, resource, _ = remote_module(tmp_path, "slow")
+    service.package_search.selection = lambda _: copy.deepcopy(selected)
+    service.package_search.client_factory = lambda: SimpleNamespace(
+        repository=lambda name: {"id": 7, "full_name": name},
+        candidate=lambda *_a, **_k: copy.deepcopy(selected),
+    )
+    entered, release = Event(), Event()
+
+    def pause():
+        entered.set()
+        assert release.wait(10)
+
+    def opener(request, **_):
+        is_model = request.full_url == resource["download_url"]
+        if paused_phase == "download" and not is_model:
+            pause()
+        response = io.BytesIO(model if is_model else data)
+        response.geturl = lambda: request.full_url
+        return response
+
+    service.package_installer.opener = service.setup.opener = opener
+    prepare = service.setup._prepare_resources
+
+    def paused_prepare(*args):
+        if paused_phase == "prepare":
+            pause()
+        return prepare(*args)
+
+    service.setup._prepare_resources = paused_prepare
+    document = graph(
+        [("mic", "core.capture"), ("gain", "core.volume"), ("speaker", "core.device_sink")],
+        [("mic.audio", "gain.audio"), ("gain.audio", "speaker.audio")],
+    )
+    with client(service) as c:
+        login(c)
+        try:
+            install = c.post(
+                "/api/v1/packages/install", json={"selection_id": "slow", "trusted": True}
+            )
+            assert install.status_code == 200, install.text
+            assert entered.wait(3)
+            created = c.post("/api/v1/processing-graphs", json={"name": "During install"})
+            assert created.status_code == 200, created.text
+            pid = created.json()["profile_id"]
+            activated = c.post("/api/v1/workspace/activate", json={"profile_id": pid})
+            assert activated.status_code == 200, activated.text
+            assert activated.json()["active_profile_id"] == pid
+            c.headers["X-Workspace-Id"] = pid
+            applied = c.post(
+                "/api/v1/processing-graphs/save-apply",
+                json={"change": {"graph": document}, "expected_revision": 0, "runtime_revision": 0},
+            )
+            assert applied.status_code == 200, applied.text
+            job = wait(service, applied.json()["job"])
+            assert job["state"] == "completed" and job["result"]["state"] == "COMMITTED", job
+            host = service.endpoint_devices = EndpointDeviceHost(service.manager, Backend())
+            started = c.post(
+                "/api/v1/endpoint-devices/start",
+                json={"inputs": {"mic": 1}, "outputs": {"speaker": 2}},
+            )
+            assert started.status_code == 200, started.text
+            assert wait(service, started.json())["result"]["state"] == "running"
+            samples = np.full((1600, 1), 0.1, np.float32)
+            host.inputs["mic"]["stream"].options["callback"](samples, len(samples), None, False)
+            until(lambda: host.outputs["speaker"]["ring"].count > 0)
+            assert service.jobs.get(install.json()["job_id"])["state"] == "running"
+            with pytest.raises(ValueError, match="not registered"):
+                service.registry.get(selected["package_id"])
+            runtime = service.manager.active
+            release.set()
+            assert wait(service, install.json())["state"] == "completed"
+            assert service.registry.get(selected["package_id"])
+            assert host.state == "running" and service.manager.active is runtime
+        finally:
+            release.set()
 
 
 @pytest.mark.parametrize("finish", ["success", "cancel", "corrupt"])

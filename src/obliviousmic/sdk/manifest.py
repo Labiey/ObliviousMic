@@ -180,6 +180,14 @@ class ModuleRegistration:
         return json.loads(self._settings_schema_json)
 
     @property
+    def graph_settings_schema(self) -> dict:
+        definition = self.settings_schema
+        for prop in definition["properties"].values():
+            # Presentation controls do not affect the identity of a running plan.
+            prop.pop("workbench_control", None)
+        return definition
+
+    @property
     def setup(self) -> dict:
         return json.loads(self._setup_json)
 
@@ -206,12 +214,21 @@ class ModuleRegistry:
         self._versions = {}
         self._lock = RLock()
 
-    def register(self, module: ModuleRegistration, *, activate=True) -> None:
+    def register(
+        self,
+        module: ModuleRegistration,
+        *,
+        activate=True,
+        persist: Callable[[], None] | None = None,
+    ) -> None:
+        """Publish a registration after its optional index write succeeds."""
         key = module.manifest.module_id
         version = module.manifest.document["module_version"]
         with self._lock:
             if (key, version) in self._versions:
                 raise ValueError(f"duplicate module registration: {key}")
+            if persist is not None:
+                persist()
             self._versions[(key, version)] = module
             if activate:
                 self._modules[key] = module

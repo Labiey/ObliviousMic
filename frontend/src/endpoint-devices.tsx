@@ -73,6 +73,7 @@ export function EndpointDevices({
   reloadGraph,
   onBindingsSaved,
   sessionActionsTarget,
+  workbench,
   children,
 }: {
   metrics: Metrics | null;
@@ -84,6 +85,7 @@ export function EndpointDevices({
   reloadGraph?: () => void;
   onBindingsSaved?: () => Promise<unknown>;
   sessionActionsTarget?: HTMLDivElement | null;
+  workbench?: ReactNode;
   children?: (
     deviceControl: (node: GraphNode, graphId: string) => ReactNode,
   ) => ReactNode;
@@ -277,6 +279,7 @@ export function EndpointDevices({
   const actionIconSize = inlineActions ? 15 : 16;
   const sessionActions = inventory?.endpoints && (
     <div className={inlineActions ? "detail-actions" : "graph-run-actions"}>
+      {workbench}
       <button
         className={inlineActions ? undefined : "compact-button"}
         disabled={

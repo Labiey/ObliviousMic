@@ -99,6 +99,7 @@ class JobManager:
     HISTORY_LIMIT = 10
     DEVICE_STARTS = {"device_start", "endpoint_device_start"}
     DEVICE_STOPS = {"device_stop", "endpoint_device_stop"}
+    INSTALLATIONS = frozenset({"package_install", "module_install", "module_update_all"})
 
     def __init__(self, workers=2, max_active=16, root=None, installation_workers=4):
         self.pool = ThreadPoolExecutor(workers, thread_name_prefix="obmic-jobs")
@@ -109,6 +110,7 @@ class JobManager:
         self.lock = RLock()
         self.commit_lock = RLock()
         self.stop_commit_lock = RLock()
+        self.install_commit_lock = RLock()
         self.records = OrderedDict()
         self.events = {}
         self.futures = {}
@@ -211,6 +213,7 @@ class JobManager:
     def submit(self, kind, operation, *, target=None):
         with self.lock:
             stopping_device = kind in self.DEVICE_STOPS
+            installing = kind in self.INSTALLATIONS
             if stopping_device:
                 for record in self.records.values():
                     if record["kind"] == kind and record["state"] in {"queued", "running"}:
@@ -224,10 +227,16 @@ class JobManager:
                         return copy.deepcopy(record)
             if (
                 not stopping_device
-                and sum(r["state"] in {"queued", "running"} for r in self.records.values())
+                and sum(
+                    r["state"] in {"queued", "running"}
+                    and (r["kind"] in self.INSTALLATIONS) == installing
+                    for r in self.records.values()
+                )
                 >= self.max_active
             ):
-                raise ValueError("control job queue is full")
+                raise ValueError(
+                    "installation job queue is full" if installing else "control job queue is full"
+                )
             job_id = uuid.uuid4().hex
             record = {
                 "job_id": job_id,
@@ -250,7 +259,13 @@ class JobManager:
             self._save(record)
             event = Event()
             self.events[job_id] = event
-            commit_lock = self.stop_commit_lock if stopping_device else self.commit_lock
+            pool, commit_lock = self.pool, self.commit_lock
+            if installing:
+                pool, commit_lock = self.install_pool, self.install_commit_lock
+            elif stopping_device:
+                pool, commit_lock = self.device_pool, self.stop_commit_lock
+            elif kind in self.DEVICE_STARTS:
+                pool = self.device_pool
             context = JobContext(record, self.lock, event, commit_lock)
 
             def run():
@@ -287,12 +302,6 @@ class JobManager:
                         except OSError:
                             record.update(state="failed", error="JobPersistenceFailed")
 
-            if stopping_device or kind in self.DEVICE_STARTS:
-                pool = self.device_pool
-            elif kind in {"package_install", "module_install", "module_update_all"}:
-                pool = self.install_pool
-            else:
-                pool = self.pool
             self.futures[job_id] = pool.submit(run)
             return dict(record)
 

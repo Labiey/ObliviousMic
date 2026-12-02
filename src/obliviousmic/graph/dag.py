@@ -533,7 +533,7 @@ class DAGCompiler:
                     "inputs": n.inputs_json,
                     "outputs": n.outputs_json,
                     "manifest": n.registration.manifest.document,
-                    "schema": n.registration.settings_schema,
+                    "schema": n.registration.graph_settings_schema,
                 }
                 for n in plans
             ],

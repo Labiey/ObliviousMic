@@ -209,6 +209,25 @@ class ContractAdapter:
             if callable(validate):
                 validate(merged)
 
+    def parameter_snapshot(self) -> dict:
+        with self._parameter_lock:
+            return {
+                "settings": {**self.settings, **(self._pending or {})},
+                "parameter_revision": self.parameter_revision,
+                "pending": self._pending is not None,
+            }
+
+    def hot_settings_schema(self) -> dict:
+        if self.state not in {State.READY, State.RUNNING} or not callable(
+            getattr(self._module, "update_parameters", None)
+        ):
+            return {}
+        return {
+            key: prop
+            for key, prop in self.registration.settings_schema["properties"].items()
+            if prop["apply_policy"] == "hot"
+        }
+
     def update_parameters(self, change: Mapping[str, Any], *, expected_revision: int) -> None:
         # A cloud process call may take seconds. Never hold the graph's control
         # lock while waiting for that call's adapter lock.

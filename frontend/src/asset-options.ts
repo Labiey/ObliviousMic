@@ -17,7 +17,11 @@ export type AssetOptions = {
 };
 
 export function useAssetOptions(
-  module: Module | undefined,
+  module:
+    | (Pick<Module, "actions" | "settings_schema"> & {
+        manifest: Pick<Module["manifest"], "module_id" | "module_version">;
+      })
+    | undefined,
   profileId: string,
   action?: string,
   shared = false,

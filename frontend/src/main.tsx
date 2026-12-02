@@ -56,6 +56,13 @@ import { NodeEndpointParameters, NodeParameters } from "./node-parameters";
 import { Home, RuntimeMonitor } from "./home";
 import { ModuleSettings } from "./module-settings";
 import { liveParameterBlockReason } from "./live-parameters";
+import { LiveAudioWorkbench } from "./live-audio-workbench";
+import {
+  rebaseGraphParameters,
+  rebaseParameterValues,
+  type WorkbenchSave,
+  type WorkbenchSaved,
+} from "./workbench-parameters";
 import { GraphManagement } from "./graph-management";
 import {
   GraphState,
@@ -475,7 +482,7 @@ function App() {
       await safe(async () => {
         await Promise.all([...presetOperations.current]);
         await adopt(await api("workspace"));
-        await refresh();
+        await refreshGraphs();
       });
     } finally {
       setBusy(false);
@@ -488,7 +495,7 @@ function App() {
       throw new Error("workspace_changed");
     // Keep the draft's baseline so a later save can detect another tab's edits.
     setDevices(result.devices);
-    await refresh();
+    await refreshGraphs();
     notify("notice", "audioDevicesRefreshed");
     return result;
   }
@@ -675,7 +682,7 @@ function App() {
   }
   async function deviceBindingsSaved() {
     await synchronizeConfiguration();
-    await refresh();
+    await refreshGraphs();
   }
   function hasLinkedTableEdits(graph: Graph) {
     return linkedPresetEdits(graph, presetEdits.current).length > 0;
@@ -785,7 +792,7 @@ function App() {
   async function createProfile(name: string) {
     const profile = await api("processing-graphs", "POST", { name });
     await switchProfile(profile.profile_id);
-    await refresh();
+    await refreshGraphs();
   }
   async function saveTable(id: string, version?: string) {
     const base = presetEdits.current[id] || presetRecords.current[id];
@@ -1234,6 +1241,74 @@ function App() {
     await refresh();
     notify("notice", "parametersSavedHot");
   }
+  async function saveWorkbench(
+    request: WorkbenchSave,
+  ): Promise<WorkbenchSaved> {
+    const active = workspaceRef.current;
+    await Promise.all([...presetOperations.current]);
+    if (
+      !active ||
+      workspaceRef.current?.active_profile_id !== active.active_profile_id
+    )
+      throw new Error("workspace_changed");
+    const saved: WorkbenchSaved = await api(
+      "endpoint-devices/parameters",
+      "PUT",
+      request,
+    );
+    const current = workspaceRef.current;
+    if (
+      !current ||
+      current.active_profile_id !== active.active_profile_id ||
+      current.configuration.revision > saved.configuration.revision
+    )
+      return saved;
+    for (const record of saved.saved_presets) {
+      const id = record.preset_id;
+      const before = presetRecords.current[id];
+      const edit = presetEdits.current[id];
+      if (
+        edit &&
+        before &&
+        edit.revision === before.revision &&
+        edit.revision + 1 === record.revision &&
+        edit.module_version === record.module_version
+      ) {
+        presetEdits.current[id] = {
+          ...edit,
+          revision: record.revision,
+          settings: rebaseParameterValues(
+            edit.settings || {},
+            before.settings || {},
+            record.settings || {},
+          ),
+        };
+      }
+      presetRecords.current[id] = record;
+    }
+    historyRef.current.rebase((draft) =>
+      rebaseGraphParameters(
+        draft,
+        current.configuration.graph,
+        saved.configuration.graph,
+      ),
+    );
+    const present = historyRef.current.present;
+    const updated = { ...current, configuration: saved.configuration };
+    workspaceRef.current = updated;
+    setWorkspace(updated);
+    setGraph(present);
+    const changed = hasUnsavedGraphChanges(
+      present,
+      saved.configuration.graph,
+      routesRef.current,
+      saved.configuration.routes,
+      hasLinkedTableEdits(present),
+    );
+    dirtyRef.current = changed;
+    setDirty(changed);
+    return saved;
+  }
   async function withUpload(
     file: File,
     operation: (id: string) => Promise<any>,
@@ -1263,6 +1338,12 @@ function App() {
       "stop devices before switching configurations": "stopBeforeSwitch",
       stop_devices_before_apply: "stopBeforeApply",
       runtime_revision_conflict: "runtimeConflict",
+      live_workbench_session_changed: "workbenchSessionChanged",
+      live_workbench_save_target_changed: "workbenchNoSaveTarget",
+      live_workbench_shared_preset_conflict: "workbenchSharedConflict",
+      live_workbench_invalid_change: "workbenchInvalidValues",
+      "parameter revision conflict or pending change":
+        "workbenchRevisionConflict",
       processing_graph_active: "cannotDeleteActiveGraph",
       "configuration switch unavailable while a control job/transaction is active":
         "busySwitch",
@@ -1379,6 +1460,15 @@ function App() {
       ? graphStatus
       : null;
   const pendingTables = hasLinkedTableEdits(graph);
+  const endpointSession = metrics?.endpoint_devices;
+  const workbenchSessionId =
+    workspace &&
+    (metrics?.workspace_profile_id ?? null) === workspace.active_profile_id &&
+    endpointSession?.state === "running" &&
+    endpointSession.graph_id === graph.graph_id &&
+    !["safe", "idle", "failed", "disposed"].includes(metrics?.runtime.state)
+      ? endpointSession.session_id || null
+      : null;
   const graphHasChanges = workspace
     ? hasUnsavedGraphChanges(
         graph,
@@ -1673,18 +1763,18 @@ function App() {
                       "PATCH",
                       { name },
                     );
-                    await refresh();
+                    await refreshGraphs();
                   }}
                   remove={async (id) => {
                     await api(`processing-graphs/${id || "default"}`, "DELETE");
-                    await refresh();
+                    await refreshGraphs();
                   }}
                   duplicate={async (id) => {
                     await api(
                       `processing-graphs/${id || "default"}/copy`,
                       "POST",
                     );
-                    await refresh();
+                    await refreshGraphs();
                   }}
                   save={() => safe(saveCurrentConfiguration)}
                   layoutOnly={layoutOnly}
@@ -1706,6 +1796,24 @@ function App() {
             <EndpointDevices
               key={`endpoints:${workspace?.active_profile_id || "default"}`}
               sessionActionsTarget={sessionActionsTarget}
+              workbench={
+                <LiveAudioWorkbench
+                  key={workbenchSessionId ?? "stopped"}
+                  sessionId={workbenchSessionId}
+                  graphId={graph.graph_id}
+                  graphName={
+                    workspaceProfiles.find(
+                      (profile) =>
+                        profile.profile_id === workspace?.active_profile_id,
+                    )?.name || t("workspace")
+                  }
+                  metrics={metrics}
+                  profiles={profiles}
+                  assets={assets}
+                  save={saveWorkbench}
+                  explain={explain}
+                />
+              }
               showAllDevices={workspace?.preferences.show_all_devices}
               metrics={metrics}
               jobs={jobs}

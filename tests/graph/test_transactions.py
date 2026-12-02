@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from obliviousmic.__main__ import builtin_registry
-from obliviousmic.sdk import AudioFormat, AudioPacket, ModuleRegistry
+from obliviousmic.sdk import AudioFormat, AudioPacket, ModuleRegistration, ModuleRegistry
 from obliviousmic.transactions import SafeGraph, TransactionManager, adapters
 from tests.helpers import Identity, declaration, registration
 
@@ -114,6 +114,35 @@ def test_hot_parameter_boundaries_persist_and_restore_revision(tmp_path):
     restored.process(packet())
     assert not isinstance(restored.active, SafeGraph)
     restored.close()
+
+
+@pytest.mark.parametrize("execution", [None, "dag"])
+def test_workbench_control_annotations_keep_applied_snapshot_compatible(tmp_path, execution):
+    registry = builtin_registry()
+    module = registry.get("org.obliviousmic.loudness")
+    schema = module.settings_schema
+    del schema["properties"]["target_lufs"]["workbench_control"]
+    legacy = ModuleRegistry()
+    legacy.register(ModuleRegistration(module.manifest, schema, module.factory))
+    before = TransactionManager(legacy, root=tmp_path)
+    current = TransactionManager(registry, root=tmp_path)
+    try:
+        document = graph()
+        if execution:
+            document["execution"] = execution
+        tx = before.stage(document, expected_revision=0)
+        before.request_commit(tx.id, idle=True)
+        assert tx.state == "COMMITTED"
+        assert current.restore().graph_hash == tx.compiled.graph_hash
+        assert (
+            adapters(current.active)["module"].hot_settings_schema()["target_lufs"][
+                "workbench_control"
+            ]
+            == "knob"
+        )
+    finally:
+        before.close()
+        current.close()
 
 
 def test_cancel_draft_and_revision_conflicts(tmp_path):

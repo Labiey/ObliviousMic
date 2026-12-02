@@ -417,12 +417,14 @@ class AssetStore:
         if destination.exists() and digest_file(destination) != expected_sha256:
             raise ValueError("cached public asset is corrupt")
         if not destination.exists():
-            temporary = folder / (destination.name + ".partial")
-            shutil.copyfile(path, temporary)
-            if digest_file(temporary) != expected_sha256:
-                temporary.unlink()
-                raise ValueError("public source changed during import")
-            os.replace(temporary, destination)
+            temporary = folder / (uuid.uuid4().hex + ".partial")
+            try:
+                shutil.copyfile(path, temporary)
+                if digest_file(temporary) != expected_sha256:
+                    raise ValueError("public source changed during import")
+                os.replace(temporary, destination)
+            finally:
+                temporary.unlink(missing_ok=True)
         metadata = {
             "artifact_kind": "public_model" if asset_format == "onnx" else "public_data",
             "asset_format": asset_format,

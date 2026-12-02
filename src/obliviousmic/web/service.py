@@ -501,7 +501,11 @@ class WebService:
                 raise ValueError("stop devices before switching configurations")
             self.require_endpoint_devices_idle()
             if (
-                any(j["state"] in {"queued", "running"} for j in self.jobs.list())
+                any(
+                    job["state"] in {"queued", "running"}
+                    and job.get("kind") not in JobManager.INSTALLATIONS
+                    for job in self.jobs.list()
+                )
                 or self.manager.pending
                 or self.manager.verifying
             ):
@@ -1222,9 +1226,9 @@ class WebService:
         if info.format not in {"WAV", "WAVEX", "FLAC"} or info.duration > 120:
             raise ValueError("enrollment accepts WAV/FLAC up to 120 seconds")
         samples, rate = sf.read(path, dtype="float32", always_2d=True)
-        mono = np.ascontiguousarray(samples[:, 0])
-        if not np.isfinite(mono).all() or np.max(np.abs(mono), initial=0) > 1:
+        if not np.isfinite(samples).all() or np.max(np.abs(samples), initial=0) > 1:
             raise ValueError("invalid enrollment PCM")
+        mono = np.mean(samples, axis=1, dtype=np.float32)
         return soxr.resample(mono, rate, 16000, quality="HQ") if rate != 16000 else mono
 
     def module_action(self, module_id, action, args, expected_workspace=None):

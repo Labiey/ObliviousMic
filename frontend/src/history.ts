@@ -19,6 +19,11 @@ export class GraphHistory {
     this.previous = this.previous.slice(-this.limit);
     this.next = this.next.slice(-this.limit);
   }
+  rebase(update: (graph: Graph) => Graph) {
+    this.present = update(this.present);
+    this.previous = this.previous.map(update);
+    this.next = this.next.map(update);
+  }
   update(graph: Graph, record = true) {
     if (JSON.stringify(graph) === JSON.stringify(this.present)) return false;
     if (record) {

@@ -1,5 +1,8 @@
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
+from shutil import copyfile
+from threading import Event
 
 import pytest
 
@@ -57,3 +60,42 @@ def test_invalid_resource_data_cannot_publish(kind, content, tmp_path):
             asset_format=kind,
         )
     assert not store.directory.exists()
+
+
+def test_concurrent_imports_of_the_same_public_asset_use_separate_staging(tmp_path, monkeypatch):
+    content = b"identical synthetic data"
+    digest = hashlib.sha256(content).hexdigest()
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.write_bytes(content)
+    second.write_bytes(content)
+    entered, release = Event(), Event()
+
+    def paused_copy(source, destination):
+        copyfile(source, destination)
+        if source == first:
+            entered.set()
+            assert release.wait(6)
+
+    def import_asset(path):
+        return AssetStore(tmp_path / "data").import_public(
+            path,
+            expected_sha256=digest,
+            module_id="example.asr",
+            source_model_id="test",
+            license="MIT",
+            source_url="https://example.com/model",
+            asset_format="binary",
+        )
+
+    monkeypatch.setattr("obliviousmic.profiles.shutil.copyfile", paused_copy)
+    with ThreadPoolExecutor(2) as jobs:
+        pending = jobs.submit(import_asset, first)
+        try:
+            assert entered.wait(3)
+            assert jobs.submit(import_asset, second).result(timeout=3)["sha256"] == digest
+        finally:
+            release.set()
+        assert pending.result(timeout=3)["sha256"] == digest
+    stored = AssetStore(tmp_path / "data").resolve(digest)
+    assert stored.read_bytes() == content
+    assert not list(stored.parent.glob("*.partial"))
