@@ -40,7 +40,7 @@ JobContext.progress/checkpoint/commit 报告进度、检查取消、提交结果
 Python 仍有 OS 进程权限，能力清单不是沙箱。公开目录的安装按钮点击确认信任所示来源，
 安装请求携带 trusted=true；本地包仍需勾选信任代码后才能选择文件。
 保留 core./org.obliviousmic. 命名空间；ZIP 路径逃逸、符号链接、重复项、过量文件／解压体积拒绝。
-依赖只验证现有环境，不自动 pip；代码／公共模型／私有资产分开，Native/Process 安装待 P6。
+旧包校验现有依赖。新版 Python 包可声明自动准备依赖，Python worker 也可自带可移植环境。代码、公共模型与私有资产分别管理。运行入口见 [Native / Process Runtime](FOREIGN_RUNTIME_V1.md)。
 多版本共存；活动／准备中／LKG 引用的版本禁止卸载，卸载永久删除所选代码版本、保留 Profile 和公共模型资产。
 索引失败回退注册表与文件位置。每次加载独立 Python namespace，启动按 file_hashes 验证。
 

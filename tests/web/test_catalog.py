@@ -53,9 +53,12 @@ def environment(tmp_path, *, corrupt=False, wrong_source=False, full_binding=Fal
         item["source_commit"] = "a" * 40
     calls = []
 
-    def install(path, **kwargs):
-        calls.append(kwargs)
-        return {"installed": True}
+    def install(path, *, job, **kwargs):
+        def publish():
+            calls.append(kwargs)
+            return {"installed": True}
+
+        return job.commit(publish)
 
     plugins = SimpleNamespace(
         discover=lambda: [], install=install, require_dependencies=lambda _: None

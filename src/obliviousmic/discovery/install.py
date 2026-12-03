@@ -117,14 +117,13 @@ class PackageInstaller:
                 )
                 return existing
             with self.setup.installation(path, job) as prepare:
-                return job.commit(
-                    lambda: self.plugins.install(
-                        path,
-                        trusted=True,
-                        official=selected["official"],
-                        source=fresh["source"],
-                        prepare=prepare,
-                    )
+                return self.plugins.install(
+                    path,
+                    trusted=True,
+                    official=selected["official"],
+                    source=fresh["source"],
+                    prepare=prepare,
+                    job=job,
                 )
         finally:
             shutil.rmtree(stage)

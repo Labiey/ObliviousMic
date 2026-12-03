@@ -7,7 +7,7 @@
 - WebUI 使用 `POST /api/v1/packages/search` 搜索模块和主题。带 `local_first: true` 的首次请求先返回随框架提供的目录和本地缓存。后续用游标完成在线续查和加载更多。社区仓库可使用 `obliviousmic-module` 或 `obliviousmic-theme` 标签。查看[控制 API](WEB_CONTROL_V1.md)和[搜索安装指南](../guides/PACKAGE_DISCOVERY_ZH_CN.md)。
 - 在线安装调用 `POST /api/v1/packages/install`，提交搜索结果的 `selection_id`。模块安装需明确 `trusted: true`。导入 ZIP 时提交上传返回的 `file_id`。安装前验证来源绑定、声明、大小及 SHA-256，通过检查后才可导入代码。
 - `GET /api/v1/module-catalog` 读取受信任的官方目录。此目录的兼容安装入口 `POST /api/v1/module-catalog/{id}/install` 接收 `trusted: true` 与卡片所示的 `sha256`。保留命名空间的本地包按已验证目录或随框架提供的快照核对 ID、版本、大小和摘要。
-- 模块声明的本体版本范围用于提示。Module API、平台／架构、依赖和完整性仍按对应规则校验。安装器检查框架所在的 Python 环境，新增依赖由用户安装并重启后端。模块代码以本地进程权限运行。
+- 模块声明的本体版本范围用于提示。Module API、平台／架构、依赖和完整性仍按对应规则校验。安装器检查模块所选的 Python 环境，声明了 `requirements.txt` 的包可自动准备缺失的 wheel。模块代码以本地进程权限运行。
 - 未安装卡片的准备提示来自作者声明和本体版本。已安装卡片检查本机依赖和声明的模型资源。云端账号所需的字段可由用户正常配置，准备检查只读取本地状态。
 
 ## 资源声明与准备
@@ -21,6 +21,20 @@
 | 用户提供的本地模型 | 通过 `local_import` 声明可导入。选择资源角色和有权使用的文件后，框架校验并保存本机来源、大小和摘要。 |
 
 `POST /api/v1/modules/{id}/setup/prepare` 为缺失的可下载公共资源提交准备任务。`POST /api/v1/modules/{id}/setup/import` 接受声明允许导入的 `role`、上传的 `file_id` 和 `authorized: true`。任务完成后释放上传副本。模块或安装包内的模型许可证及来源说明随对应模块提供。
+
+## Python 环境与 wheel
+
+`runtime.python.requires_python` 声明 PEP 440 版本范围。Python 模块与默认的 Python worker 使用
+本体解释器。根声明可用 `"requirements": "requirements.txt"` 启用自动依赖准备，包内该文件接受具名
+PEP 508 依赖和环境标记。设置索引、传递 pip 选项和按 URL 选源由安装器管理。
+安装器合并 manifest 原有 `dependencies` 和文件中的约束，锁定已有库，先从 `wheelhouse/`
+解析，缺包时从 PyPI 选兼容 wheel。冲突在写入环境前报告。新增库以原子发布的方式
+存入本体虚拟环境的 site-packages，后续本体进程和模块共享这些库。
+
+Python worker 可用 `runtime.python.environment: bundled` 声明包内的可移植运行环境。将解释器、
+标准库、worker SDK 与依赖放在入口脚本同级的 `.venv/`，用 `runtime.python.executable` 指向
+其中的解释器，并声明具体系统、架构及 Python 范围。本体在安装和恢复时验证包内环境并启动
+协议握手。环境内容参加已安装文件的完整性校验。详见 [进程运行时](FOREIGN_RUNTIME_V1.md)。
 
 ## 档案、绑定和状态
 

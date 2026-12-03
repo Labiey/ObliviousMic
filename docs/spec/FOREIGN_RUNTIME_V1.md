@@ -42,6 +42,14 @@ executable in `entrypoint` and optional `args` (array, no shell). Other language
 implement this protocol. Python's reference worker redirects module stdout to
 stderr so normal prints cannot corrupt control frames.
 
+A Python worker uses the backend interpreter by default. A portable worker declares
+`runtime.python.environment = bundled`, a `requires_python` range and an `executable`
+path under `.venv/` beside the entry module. The bundled interpreter supplies its
+own SDK and dependencies. The host probes that interpreter and allows up to ten
+seconds for its initial hello exchange. Subsequent requests use the module's
+declared `timeout_seconds`. See `tools/build_adapter_examples.py` for packaging
+a bundled CPython worker and a Windows C# external worker.
+
 stdin/stdout use a four-byte unsigned **big-endian** length followed by UTF-8 JSON,
 maximum 1 MiB per frame. Every request/reply contains `protocol: 1`, consecutive
 `sequence`, `method` and `args` / `result` (or `error`). First request `hello` sends

@@ -1068,6 +1068,29 @@ const ja: Record<keyof typeof zh, string> = {
   add: "グラフに追加",
   dependencyReady: "依存関係の準備完了",
   missingDependencies: "不足している依存関係",
+  preparing_python_dependencies: "Python の依存関係を準備中",
+  moduleAutomaticDependencies:
+    "インストール時に Python の依存関係を準備します。モデルと初期設定はモジュールの説明を確認してください。",
+  moduleDependencyConflict:
+    "モジュールの依存関係がバックエンド環境と競合しています",
+  moduleDependencyVersion:
+    "{name} {installed} は導入済みです。モジュールには {required} が必要です。",
+  moduleDependencyImportConflict:
+    "{name} は既存の同名 Python モジュールと競合しています。",
+  moduleDependencyInstallFailed:
+    "Python の依存関係をインストールできませんでした",
+  moduleDependencyResolutionFailed: "要件を満たす互換 wheel が見つかりません",
+  moduleDependencyVenvRequired:
+    "自動インストールにはバックエンドの Python 仮想環境が必要です",
+  moduleRequirementsInvalid: "モジュールの Python 依存関係の宣言が無効です",
+  moduleWheelhouseInvalid: "モジュールパッケージ内の wheel が無効です",
+  modulePythonIncompatible:
+    "このモジュールに対応していない Python バージョンです",
+  modulePythonVersion:
+    "現在の Python は {version} です。モジュールには {required} が必要です。",
+  modulePythonBundleInvalid: "モジュール付属の Python 環境を使用できません",
+  moduleBundledPythonMissingDependencies:
+    "付属の Python {version} に {dependencies} がありません。完全なパッケージを使用してください。",
   moduleMissingPythonDependencies:
     "Python {version} に {dependencies} が必要です。リポジトリの手順に従って導入し、バックエンドを再起動してください。",
   actions: "アクション",

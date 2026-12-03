@@ -21,7 +21,7 @@ from .wire import MAX_SAMPLES, PROTOCOL, decode, encode, read_frame, write_frame
 
 
 class ProcessModule:
-    def __init__(self, command, *, timeout=2, max_samples=MAX_SAMPLES):
+    def __init__(self, command, *, timeout=2, max_samples=MAX_SAMPLES, startup_timeout=None):
         self.timeout = timeout
         self.sequence = 0
         self.lock = Lock()
@@ -47,7 +47,9 @@ class ProcessModule:
             self.writer = Thread(target=self._write, name="obmic-ipc-writer", daemon=True)
             self.writer.start()
             self._exchange(
-                "hello", {"protocol": PROTOCOL, "shm": self.shm.name, "samples": max_samples}
+                "hello",
+                {"protocol": PROTOCOL, "shm": self.shm.name, "samples": max_samples},
+                timeout=startup_timeout,
             )
             self.heartbeat = Thread(target=self._heartbeat, name="obmic-ipc-heartbeat", daemon=True)
             self.heartbeat.start()
@@ -96,7 +98,7 @@ class ProcessModule:
             self.worker.kill()
             self.worker.wait(timeout=2)
 
-    def _exchange(self, method, args):
+    def _exchange(self, method, args, *, timeout=None):
         if self.closed.is_set() or self.failure:
             raise RuntimeError("process worker failed or is disposed")
         if self.worker.poll() is not None:
@@ -108,10 +110,11 @@ class ProcessModule:
         written = Event()
         write_error = []
 
-        deadline = monotonic() + self.timeout
+        timeout = self.timeout if timeout is None else timeout
+        deadline = monotonic() + timeout
         self.requests.put_nowait((request, written, write_error))
         try:
-            if not written.wait(self.timeout):
+            if not written.wait(timeout):
                 raise TimeoutError("worker control write deadline")
             if write_error:
                 raise write_error[0]
@@ -181,9 +184,10 @@ class ProcessModule:
                 thread.join(timeout=2)
 
 
-def python_worker_command(folder, entrypoint):
+def python_worker_command(folder, entrypoint, executable=None):
     return [
-        sys.executable,
+        str(executable or sys.executable),
+        *(["-I", "-B"] if executable is not None else []),
         "-m",
         "obliviousmic.adapters.worker",
         "--root",

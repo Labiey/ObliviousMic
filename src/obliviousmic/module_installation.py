@@ -8,6 +8,7 @@ from pathlib import Path
 from packaging.version import Version
 
 from . import __version__
+from .package_declaration import bundled_python
 
 OFFICIAL_MODULE_REPOSITORY = "https://github.com/Labiey/ObliviousMic-Modules"
 
@@ -47,4 +48,5 @@ def installation_hint(document, *, official=False, installation=None, version=__
         < Version(bounds["max_exclusive"]),
         "framework": bounds,
         "repository_url": repository,
+        "automatic_dependencies": "requirements" in document and not bundled_python(document),
     }

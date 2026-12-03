@@ -1088,6 +1088,29 @@ const en: Record<keyof typeof zh, string> = {
   add: "Add to graph",
   dependencyReady: "Dependencies ready",
   missingDependencies: "Missing dependencies",
+  preparing_python_dependencies: "Preparing Python dependencies",
+  moduleAutomaticDependencies:
+    "Installation prepares Python dependencies. See the module guide for models and initialization.",
+  moduleDependencyConflict:
+    "Module dependencies conflict with the backend environment",
+  moduleDependencyVersion:
+    "{name} {installed} is installed. The module requires {required}.",
+  moduleDependencyImportConflict:
+    "{name} conflicts with an existing Python import.",
+  moduleDependencyInstallFailed: "Python dependency installation failed",
+  moduleDependencyResolutionFailed:
+    "Compatible wheels could not satisfy the requirements",
+  moduleDependencyVenvRequired:
+    "Automatic dependency installation requires a backend virtual environment",
+  moduleRequirementsInvalid: "Invalid Python requirements in this module",
+  moduleWheelhouseInvalid: "Invalid wheel in this module package",
+  modulePythonIncompatible: "Python version is incompatible with this module",
+  modulePythonVersion:
+    "Current Python is {version}. The module requires {required}.",
+  modulePythonBundleInvalid:
+    "The module's bundled Python environment is unusable",
+  moduleBundledPythonMissingDependencies:
+    "Bundled Python {version} is missing {dependencies}. Use a complete package.",
   moduleMissingPythonDependencies:
     "Python {version} needs {dependencies}. Follow the repository instructions and restart the backend before trying again.",
   actions: "Actions",

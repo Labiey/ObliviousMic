@@ -89,7 +89,9 @@ To use processed audio as a game/chat microphone, you can install [VB-CABLE](htt
 
 Built-in processors include audio delay, gating, mixing, volume control and loudness normalization. Input and output nodes support devices, files, text, application audio and the hotkey soundboard.
 
-Search **Module library → Install new modules**, or import an installer from the [official Releases](https://github.com/Labiey/ObliviousMic-Modules/releases). Installation checks the declaration, source, package size and SHA-256. See the [official module repository](https://github.com/Labiey/ObliviousMic-Modules) for each module's Python dependencies, service settings and model preparation. Restart the backend after manually adding dependencies.
+Search **Module library → Install new modules**, or import an `.obmic.zip` installer from the [official Releases](https://github.com/Labiey/ObliviousMic-Modules/releases). Installation checks the declaration, source, package size and SHA-256.
+
+Packages that declare `requirements.txt` can install missing Python wheels automatically. A complete wheelhouse supports offline dependency installation. The host and modules share installed dependencies, with any version conflicts shown in the install job. For legacy packages, follow the module's instructions and restart the backend after manually installing dependencies. See the [official module repository](https://github.com/Labiey/ObliviousMic-Modules) or the module author's documentation for service settings and model preparation.
 
 Install the framework's `models`, `speech`, `translation` or `openvino` extras as needed. For example, from a source checkout run `.\.venv\Scripts\python.exe -m pip install -e ".[openvino]"`. Wheel users can append the corresponding extras to their wheel path, such as `.\obliviousmic-0.3.2-py3-none-any.whl[openvino]`.
 

@@ -221,7 +221,7 @@ def test_worker_failure_deadline_dispose_and_explicit_restart(tmp_path, failure)
         text[:pos] + f"    def process(self,bundle):\n        {body}\n\n" + text[end:], "utf-8"
     )
     command = python_worker_command(folder, "runtime:Gain")
-    worker = ProcessModule(command, timeout=1, max_samples=1000)
+    worker = ProcessModule(command, timeout=1, max_samples=1000, startup_timeout=6)
     name = worker.shm.name
     started = time.monotonic()
     with pytest.raises((EOFError, TimeoutError, queue.Empty, BrokenPipeError)):
@@ -239,7 +239,7 @@ def test_worker_failure_deadline_dispose_and_explicit_restart(tmp_path, failure)
     with pytest.raises(FileNotFoundError):
         SharedMemory(name=name)
     shutil.copy(EXAMPLES / "gain-process" / "runtime.py", path)
-    restarted = ProcessModule(command, timeout=2, max_samples=1000)
+    restarted = ProcessModule(command, timeout=2, max_samples=1000, startup_timeout=6)
     try:
         assert restarted.describe()["runtime"]["kind"] == "process"
     finally:

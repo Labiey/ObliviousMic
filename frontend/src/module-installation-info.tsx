@@ -13,6 +13,7 @@ export type InstallationHint = {
   framework_supported: boolean;
   framework: { min: string; max_exclusive: string };
   repository_url: string | null;
+  automatic_dependencies?: boolean;
   local?: { ready: boolean; reasons: string[]; missing_dependencies: string[] };
 };
 
@@ -46,7 +47,10 @@ export function installationMessages(hint?: InstallationHint): string[] {
   if (hint && !hint.framework_supported)
     messages.push("moduleFrameworkWarning");
   messages.push("moduleDeclarationOnly");
-  if (hint?.direct !== true) messages.push("modulePreparationInstructions");
+  if (hint?.automatic_dependencies)
+    messages.push("moduleAutomaticDependencies");
+  else if (hint?.direct !== true)
+    messages.push("modulePreparationInstructions");
   return messages;
 }
 
@@ -57,24 +61,56 @@ export function githubRepository(value?: string | null): string | null {
     : null;
 }
 
-export function MissingModuleDependencies({
+export function ModuleInstallDetails({
+  code,
   details,
 }: {
+  code?: string;
   details?: {
     missing_dependencies?: string[];
     python_version?: string;
+    requires_python?: string;
+    conflicts?: { name: string; installed: string; required: string }[];
     repository_url?: string | null;
   };
 }) {
   const { t } = useLocale();
+  if (code === "module_dependency_conflict" && details?.conflicts?.length) {
+    return (
+      <ul className="catalog-card-warning">
+        {details.conflicts.map(({ name, installed, required }) => (
+          <li key={name}>
+            {installed
+              ? t("moduleDependencyVersion", { name, installed, required })
+              : t("moduleDependencyImportConflict", { name })}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (code === "module_python_incompatible" && details?.requires_python) {
+    return (
+      <p className="catalog-card-warning">
+        {t("modulePythonVersion", {
+          version: details.python_version || "?",
+          required: details.requires_python,
+        })}
+      </p>
+    );
+  }
   if (!details?.missing_dependencies?.length) return null;
   const repository = githubRepository(details.repository_url);
   return (
     <p className="catalog-card-warning">
-      {t("moduleMissingPythonDependencies", {
-        version: details.python_version || "?",
-        dependencies: details.missing_dependencies.join(", "),
-      })}
+      {t(
+        code === "module_python_bundle_incomplete"
+          ? "moduleBundledPythonMissingDependencies"
+          : "moduleMissingPythonDependencies",
+        {
+          version: details.python_version || "?",
+          dependencies: details.missing_dependencies.join(", "),
+        },
+      )}
       {repository && (
         <>
           {" "}

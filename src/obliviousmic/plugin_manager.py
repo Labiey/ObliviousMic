@@ -11,25 +11,34 @@ import tempfile
 import types
 import uuid
 import zipfile
-from importlib import metadata
+from contextlib import nullcontext
 from pathlib import Path
 from threading import RLock
 
-from packaging.requirements import Requirement
-
 from .catalog import OFFICIAL_MODULE_IDS, OFFICIAL_REPOSITORY_ID
 from .jobs import JobFailed
-from .package_declaration import compatibility, read_declaration
+from .module_dependencies import WHEELHOUSE, prepare_dependencies
+from .module_environment import (
+    bundled_interpreter,
+    check_bundled_environment,
+    installed_versions,
+    missing_dependencies,
+    require_python,
+    requirements,
+    unmet,
+    worker_entry,
+)
+from .package_declaration import bundled_python, compatibility, read_declaration
 from .package_resources import MAX_BUNDLE_BYTES, import_resources, verified_resources
 from .sdk import Manifest, ModuleRegistration
 from .sdk.actions import ModuleAction
 from .storage import atomic_json, contained, digest_file, identifier
 
 
-def extract_bundle(archive, destination, *, max_bytes=MAX_BUNDLE_BYTES):
+def extract_bundle(archive, destination, *, max_bytes=MAX_BUNDLE_BYTES, max_members=2048):
     with zipfile.ZipFile(archive) as bundle:
         members = bundle.infolist()
-        if len(members) > 2048 or sum(m.file_size for m in members) > max_bytes:
+        if len(members) > max_members or sum(m.file_size for m in members) > max_bytes:
             raise ValueError("bundle exceeds resource limit")
         names = set()
         for member in members:
@@ -40,6 +49,7 @@ def extract_bundle(archive, destination, *, max_bytes=MAX_BUNDLE_BYTES):
                 member.filename.startswith(("/", "\\"))
                 or "\\" in member.filename
                 or ":" in member.filename
+                or ".." in member.filename.split("/")
             ):
                 raise ValueError("invalid bundle path")
             if (member.external_attr >> 16) & 0o170000 == 0o120000:
@@ -65,34 +75,38 @@ class PluginManager:
         self.restore_failures = {}
 
     def dependencies(self, manifest):
-        missing = []
-        for raw in manifest.document.get("dependencies", []):
-            req = Requirement(raw)
-            if req.url or req.marker:
-                raise ValueError("dependency URLs/markers are not supported")
-            try:
-                if metadata.version(req.name) not in req.specifier:
-                    missing.append(raw)
-            except metadata.PackageNotFoundError:
-                missing.append(raw)
-        return missing
+        document = manifest.document
+        if bundled_python(document):
+            # Registration already probed this interpreter. Keep readiness passive.
+            return []
+        folder = contained(self.folder, manifest.module_id, document["module_version"])
+        required = requirements(document, folder if folder.is_dir() else None)
+        return list(map(str, unmet(required, installed_versions(req.name for req in required))))
 
     def require_dependencies(self, declaration):
+        """Check the host before download when an archive cannot supply its environment."""
         manifest = (
             declaration
             if isinstance(declaration, Manifest)
             else Manifest({k: v for k, v in declaration.items() if k != "distribution"})
         )
-        missing = self.dependencies(manifest)
-        if missing:
-            raise JobFailed(
-                "module_dependencies_missing",
-                {
-                    "missing_dependencies": missing,
-                    "python_version": ".".join(map(str, sys.version_info[:3])),
-                    "repository_url": manifest.document.get("repository"),
-                },
-            )
+        document = manifest.document
+        if bundled_python(document):
+            return
+        require_python(document)
+        if "requirements" not in document and (missing := self.dependencies(manifest)):
+            raise missing_dependencies(document, missing)
+
+    def _check_environment(self, folder, description):
+        document = description.document
+        if bundled_python(document):
+            if not compatibility(document, check_framework=False):
+                raise ValueError("bundled Python is incompatible with this platform")
+            check_bundled_environment(folder, document, requirements(document, folder))
+        else:
+            require_python(document)
+            if missing := self.dependencies(description):
+                raise missing_dependencies(document, missing)
 
     def _load(self, folder, description):
         if description.document["runtime"]["kind"] != "python":
@@ -198,9 +212,11 @@ class PluginManager:
         else:
             if runtime.get("worker", "python") == "python":
                 entrypoint = runtime["entrypoint"]
-                if not re.fullmatch(r"[A-Za-z_]\w*(\.[A-Za-z_]\w*)*:[A-Za-z_]\w*", entrypoint):
-                    raise ValueError("worker entrypoint must be a local Python module:class")
-                command = python_worker_command(folder, entrypoint)
+                worker_entry(folder, entrypoint)
+                executable = (
+                    bundled_interpreter(folder, document) if bundled_python(document) else None
+                )
+                command = python_worker_command(folder, entrypoint, executable)
             else:
                 executable = contained(folder, runtime["entrypoint"])
                 if not executable.is_file():
@@ -209,7 +225,10 @@ class PluginManager:
 
             def factory():
                 return ProcessModule(
-                    command, timeout=runtime.get("timeout_seconds", 2), max_samples=capacity
+                    command,
+                    timeout=runtime.get("timeout_seconds", 2),
+                    max_samples=capacity,
+                    startup_timeout=10 if bundled_python(document) else None,
                 )
 
         registration = ModuleRegistration(description, settings, factory)
@@ -221,13 +240,15 @@ class PluginManager:
             instance.dispose()
         return registration
 
-    def install(self, archive, *, trusted=False, official=False, source=None, prepare=None):
+    def install(
+        self, archive, *, trusted=False, official=False, source=None, prepare=None, job=None
+    ):
         if not trusted:
             raise ValueError("explicit trusted module code approval is required")
         self.folder.mkdir(parents=True, exist_ok=True)
         stage = Path(tempfile.mkdtemp(prefix=".install-", dir=self.folder))
         try:
-            extract_bundle(archive, stage)
+            extract_bundle(archive, stage, max_members=16_384)
             description = Manifest(read_declaration(stage, "module"))
             doc = description.document
             if not compatibility(doc, check_framework=False):
@@ -248,9 +269,31 @@ class PluginManager:
                 raise ValueError("built-in module namespace is reserved")
             resources = verified_resources(stage, doc.get("resource_declaration", "resources.json"))
             model_files = {item["bundled_path"] for item in resources}
-            self.require_dependencies(description)
+            runtime = doc["runtime"]
+            bundled = bundled_python(doc)
+            automatic = not bundled and "requirements" in doc
+            executable = None
+            environment = None
+            if bundled:
+                executable = bundled_interpreter(stage, doc)
+                environment = contained(worker_entry(stage, runtime["entrypoint"]), ".venv")
+            elif runtime["kind"] == "process" and runtime.get("worker") == "external":
+                executable = contained(stage, runtime["entrypoint"])
+            if executable is not None:
+                if not executable.is_file():
+                    raise ValueError("external worker executable is missing")
+                if os.name != "nt":
+                    executable.chmod(0o700)
             for file in stage.rglob("*"):
                 relative = file.relative_to(stage).as_posix()
+                if (
+                    file == executable
+                    or environment is not None
+                    and environment in file.parents
+                    or automatic
+                    and relative.startswith(WHEELHOUSE + "/")
+                ):
+                    continue
                 if file.is_file() and relative.startswith("models/"):
                     if relative not in model_files:
                         raise ValueError("undeclared model payload")
@@ -266,52 +309,87 @@ class PluginManager:
                     and file.name not in {"LICENSE", "NOTICE"}
                 ):
                     raise ValueError("bundle contains an undeclared code/config or model file")
-            destination = contained(
-                self.folder, identifier(description.module_id), doc["module_version"]
-            )
-            with self.lock:
-                if destination.exists():
-                    raise FileExistsError("plugin version already installed")
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                os.rename(stage, destination)
-                try:
-                    registration = self._load(destination, description)
-                    import_resources(self.root, destination, resources)
-                    if prepare is not None:
-                        prepare(registration)
-                    record = {
-                        "module_id": description.module_id,
-                        "version": doc["module_version"],
-                        "trusted": True,
-                        "bundle_sha256": digest_file(archive),
-                        "active": True,
-                        "bundled_assets": [item["sha256"] for item in resources],
-                        "file_hashes": {
-                            str(p.relative_to(destination)).replace("\\", "/"): digest_file(p)
-                            for p in destination.rglob("*")
-                            if p.is_file() and "__pycache__" not in p.parts
-                        },
-                    }
-                    if source is not None:
-                        record["source"] = copy.deepcopy(source)
-                    updated = copy.deepcopy(self.installed)
-                    for old in updated:
-                        if old["module_id"] == record["module_id"]:
-                            old["active"] = False
-                    updated.append(record)
-                    # Graphs can prepare while installation runs. Expose the new
-                    # version only after its resources and installed index are ready.
-                    self.registry.register(
-                        registration, persist=lambda: atomic_json(self.index, updated)
+            self.require_dependencies(description)
+            bundle_digest = digest_file(archive)
+            wheelhouse = stage / WHEELHOUSE
+            with (
+                prepare_dependencies(wheelhouse, requirements(doc, stage), job)
+                if automatic
+                else nullcontext(lambda: None)
+            ) as publish_dependencies:
+                if automatic and wheelhouse.exists():
+                    shutil.rmtree(wheelhouse)
+
+                def publish():
+                    return self._install_staged(
+                        stage,
+                        description,
+                        resources,
+                        bundle_digest,
+                        source,
+                        prepare,
+                        publish_dependencies,
                     )
-                    self.installed = updated
-                    return record
-                except Exception:
-                    shutil.rmtree(destination)
-                    raise
+
+                return job.commit(publish) if job is not None else publish()
         finally:
             if stage.exists():
                 shutil.rmtree(stage)
+
+    def _install_staged(
+        self,
+        stage,
+        description,
+        resources,
+        bundle_digest,
+        source,
+        prepare,
+        publish_dependencies,
+    ):
+        module_id = description.module_id
+        version = description.document["module_version"]
+        destination = contained(self.folder, identifier(module_id), version)
+        with self.lock:
+            if destination.exists():
+                raise FileExistsError("plugin version already installed")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            os.rename(stage, destination)
+            try:
+                publish_dependencies()
+                self._check_environment(destination, description)
+                registration = self._load(destination, description)
+                import_resources(self.root, destination, resources)
+                if prepare is not None:
+                    prepare(registration)
+                record = {
+                    "module_id": module_id,
+                    "version": version,
+                    "trusted": True,
+                    "bundle_sha256": bundle_digest,
+                    "active": True,
+                    "bundled_assets": [item["sha256"] for item in resources],
+                    "file_hashes": {
+                        p.relative_to(destination).as_posix(): digest_file(p)
+                        for p in destination.rglob("*")
+                        if p.is_file() and "__pycache__" not in p.parts
+                    },
+                }
+                if source is not None:
+                    record["source"] = copy.deepcopy(source)
+                updated = copy.deepcopy(self.installed)
+                for old in updated:
+                    if old["module_id"] == module_id:
+                        old["active"] = False
+                updated.append(record)
+                # Publish the registry entry only after its resources and index are ready.
+                self.registry.register(
+                    registration, persist=lambda: atomic_json(self.index, updated)
+                )
+                self.installed = updated
+                return record
+            except Exception:
+                shutil.rmtree(destination)
+                raise
 
     def discover(self):
         with self.lock:
@@ -328,7 +406,7 @@ class PluginManager:
                     if digest_file(contained(folder, relative)) != expected:
                         raise ValueError("installed plugin content hash mismatch")
                 description = Manifest(read_declaration(folder, "module"))
-                self.require_dependencies(description)
+                self._check_environment(folder, description)
                 self.registry.register(self._load(folder, description), activate=record["active"])
             except Exception as exc:
                 module_id, version = record["module_id"], record["version"]

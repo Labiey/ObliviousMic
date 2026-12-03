@@ -67,6 +67,15 @@ export function moduleErrorKey(code: string): string | null {
   }
   const graphErrors: Record<string, string> = {
     module_dependencies_missing: "missingDependencies",
+    module_dependency_conflict: "moduleDependencyConflict",
+    module_dependency_install_failed: "moduleDependencyInstallFailed",
+    module_dependency_resolution_failed: "moduleDependencyResolutionFailed",
+    module_dependency_venv_required: "moduleDependencyVenvRequired",
+    module_requirements_invalid: "moduleRequirementsInvalid",
+    module_wheelhouse_invalid: "moduleWheelhouseInvalid",
+    module_python_incompatible: "modulePythonIncompatible",
+    module_python_bundle_invalid: "modulePythonBundleInvalid",
+    module_python_bundle_incomplete: "modulePythonBundleInvalid",
     module_last_version: "moduleLastVersionHint",
     module_removal_busy: "moduleMaintenanceBusy",
     module_removal_changed: "moduleRemovalChanged",

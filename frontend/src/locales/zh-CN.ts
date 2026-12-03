@@ -974,6 +974,22 @@ export default {
   add: "添加到图",
   dependencyReady: "依赖就绪",
   missingDependencies: "缺少依赖",
+  preparing_python_dependencies: "正在准备 Python 依赖",
+  moduleAutomaticDependencies:
+    "安装时会准备 Python 依赖。模型和初始化按模块说明处理。",
+  moduleDependencyConflict: "模块依赖与本体环境冲突",
+  moduleDependencyVersion: "{name} 已安装 {installed}，模块需要 {required}。",
+  moduleDependencyImportConflict: "{name} 与本体环境中的同名 Python 模块冲突。",
+  moduleDependencyInstallFailed: "Python 依赖安装失败",
+  moduleDependencyResolutionFailed: "找不到满足要求的兼容 wheel",
+  moduleDependencyVenvRequired: "自动安装依赖需要在 Python 虚拟环境中启动本体",
+  moduleRequirementsInvalid: "模块的 Python 依赖声明格式错误",
+  moduleWheelhouseInvalid: "模块包内的 wheel 文件无效",
+  modulePythonIncompatible: "Python 版本与模块不兼容",
+  modulePythonVersion: "当前 Python 为 {version}，模块要求 {required}。",
+  modulePythonBundleInvalid: "模块自带的 Python 环境无法使用",
+  moduleBundledPythonMissingDependencies:
+    "模块自带的 Python {version} 缺少 {dependencies}。请使用完整安装包。",
   moduleMissingPythonDependencies:
     "Python {version} 缺少依赖 {dependencies}。按仓库说明安装后，请重启后端再试。",
   actions: "动作",

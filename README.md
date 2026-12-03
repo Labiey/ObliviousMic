@@ -90,7 +90,9 @@ py -3.12 -m venv .venv
 
 内置处理模块包括音频延迟、门控、合并、音量调节和音量均衡。输入输出节点支持声卡、文件、文本、应用音频和快捷音效。
 
-在「模块库 → 安装新模块」搜索官方或社区模块，也可从[官方 Releases](https://github.com/Labiey/ObliviousMic-Modules/releases)下载安装包后导入。安装前核对包的声明、来源、大小和 SHA-256。请按[官方模块仓](https://github.com/Labiey/ObliviousMic-Modules)中各模块的说明安装所需 Python 依赖、配置服务或准备模型。手动添加依赖后，重启后端再安装模块。
+在「模块库 → 安装新模块」搜索官方或社区模块，也可从[官方 Releases](https://github.com/Labiey/ObliviousMic-Modules/releases)下载 `.obmic.zip` 后导入。安装前核对包的声明、来源、大小和 SHA-256。
+
+声明了 `requirements.txt` 的模块会自动准备缺失的 Python wheel，包内依赖齐全时可离线安装依赖。已有依赖由本体和模块共享，版本冲突会在安装任务中显示。旧式模块包按模块说明手动补装依赖，重启后端后再安装。服务设置和模型准备请参阅[官方模块仓](https://github.com/Labiey/ObliviousMic-Modules)或相应作者的文档。
 
 框架的 `models`、`speech`、`translation` 和 `openvino` extras 可按需安装。源码用户在框架项目目录运行 `.\.venv\Scripts\python.exe -m pip install -e ".[openvino]"`。wheel 用户可改为安装同一 wheel 路径并附上相应 extras，如 `.\obliviousmic-0.3.2-py3-none-any.whl[openvino]`。
 

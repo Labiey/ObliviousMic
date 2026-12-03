@@ -144,7 +144,7 @@ class OfficialCatalog:
         module_id = document["module_id"]
         if not module_id.startswith("org.obliviousmic."):
             self.plugins.require_dependencies(document)
-            return job.commit(lambda: self.plugins.install(path, trusted=True))
+            return self.plugins.install(path, trusted=True, job=job)
         digest, size = digest_file(path), Path(path).stat().st_size
 
         def matching(catalog):
@@ -206,8 +206,8 @@ class OfficialCatalog:
             )
         if item.get("declaration"):
             with self.setup.installation(path, job) as prepare:
-                return job.commit(lambda: self.plugins.install(path, **options, prepare=prepare))
-        record = job.commit(lambda: self.plugins.install(path, **options))
+                return self.plugins.install(path, **options, prepare=prepare, job=job)
+        record = self.plugins.install(path, **options, job=job)
         if not item.get("declaration"):
             self.setup.prepare(item["module_id"], job)
         return record

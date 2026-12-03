@@ -7,12 +7,47 @@ from importlib.resources import files
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 
 from . import __version__
 
 DECLARATIONS = {"module": "obliviousmic.module.json", "theme": "obliviousmic.theme.json"}
 MAX_DECLARATION_BYTES = 1024 * 1024
+
+
+def bundled_python(document):
+    return document["runtime"].get("python", {}).get("environment") == "bundled"
+
+
+def _validate_python_runtime(document):
+    runtime = document["runtime"]
+    if "python" not in runtime and "requirements" not in document:
+        return
+    if runtime["kind"] != "python" and (
+        runtime["kind"] != "process" or runtime.get("worker", "python") != "python"
+    ):
+        raise ValueError("Python environment declarations require a Python module or worker")
+    python = runtime.get("python", {})
+    if "requires_python" in python:
+        try:
+            SpecifierSet(python["requires_python"])
+        except InvalidSpecifier:
+            raise ValueError("invalid Python version range") from None
+    if bundled_python(document):
+        if (
+            runtime["kind"] != "process"
+            or not {"executable", "requires_python"} <= python.keys()
+            or any(
+                len(document[key]) != 1 or document[key] == ["any"]
+                for key in ("platforms", "architectures")
+            )
+        ):
+            raise ValueError(
+                "bundled Python requires a process worker, platform, architecture and executable"
+            )
+    elif "executable" in python:
+        raise ValueError("only bundled workers declare a Python executable")
 
 
 def package_metadata(kind, *, name=None, license="Apache-2.0", repository=None):
@@ -57,6 +92,8 @@ def validate_declaration(document, kind, *, external=False):
         raise ValueError(f"invalid {kind} declaration: {path}")
     if not external and "distribution" in document:
         raise ValueError("in-package declaration cannot contain its ZIP distribution digest")
+    if kind == "module":
+        _validate_python_runtime(document)
     try:
         bounds = document["framework"]
         if Version(bounds["min"]) >= Version(bounds["max_exclusive"]):

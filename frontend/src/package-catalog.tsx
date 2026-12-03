@@ -15,7 +15,7 @@ import {
 } from "./package-search";
 import type { Job } from "./types";
 import {
-  MissingModuleDependencies,
+  ModuleInstallDetails,
   ModuleInstallationInfo,
 } from "./module-installation-info";
 
@@ -77,8 +77,11 @@ export function PackageCard({
       {conflict && (
         <p className="catalog-card-warning">{t("packageSourceConflict")}</p>
       )}
-      {lastJob?.error_code === "module_dependencies_missing" && (
-        <MissingModuleDependencies details={lastJob.result} />
+      {lastJob?.error_code && (
+        <ModuleInstallDetails
+          code={lastJob.error_code}
+          details={lastJob.result}
+        />
       )}
       <footer className="catalog-card-footer">
         <div className="catalog-versions">

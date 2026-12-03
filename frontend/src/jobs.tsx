@@ -5,7 +5,7 @@ import { moduleErrorKey } from "./module-errors";
 import { presetErrorKey } from "./parameter-presets";
 import type { Job } from "./types";
 import { ModuleMaintenanceResult } from "./module-maintenance-panel";
-import { MissingModuleDependencies } from "./module-installation-info";
+import { ModuleInstallDetails } from "./module-installation-info";
 const kinds: Record<string, string> = {
   graph_transaction: "graphJob",
   offline: "offlineJob",
@@ -206,8 +206,8 @@ export function Jobs({
                       .join("."),
                   })}
             </small>
-            {j.error_code === "module_dependencies_missing" && (
-              <MissingModuleDependencies details={j.result} />
+            {j.error_code && (
+              <ModuleInstallDetails code={j.error_code} details={j.result} />
             )}
           </div>
           <progress value={j.progress} max={1} />
