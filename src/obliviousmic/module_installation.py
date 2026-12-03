@@ -1,13 +1,12 @@
 """Author installation guidance, independent of machine readiness or code trust."""
 
-import json
 import re
 from functools import lru_cache
-from pathlib import Path
 
 from packaging.version import Version
 
 from . import __version__
+from .catalog import OfficialCatalog
 from .package_declaration import bundled_python
 
 OFFICIAL_MODULE_REPOSITORY = "https://github.com/Labiey/ObliviousMic-Modules"
@@ -15,9 +14,9 @@ OFFICIAL_MODULE_REPOSITORY = "https://github.com/Labiey/ObliviousMic-Modules"
 
 @lru_cache(maxsize=1)
 def _shipped_guidance():
-    catalog = json.loads(Path(__file__).with_name("official-catalog.json").read_text("utf-8"))
     return {
         (p["module_id"], p["version"], p["sha256"]): p.get("installation")
+        for catalog in OfficialCatalog.shipped()
         for p in catalog["modules"]
     }
 
@@ -25,8 +24,17 @@ def _shipped_guidance():
 def official_installation(item):
     # Released ZIP declarations are immutable. Author guidance may also be
     # published in the official catalog, bound to that exact version and digest.
-    return item.get("declaration", {}).get("installation", item.get("installation")) or (
-        _shipped_guidance().get((item["module_id"], item["version"], item["sha256"]))
+    identity = item["module_id"], item["version"], item["sha256"]
+    declaration = item.get("declaration", {})
+    distribution = declaration.get("distribution")
+    if distribution and identity != (
+        declaration.get("module_id"),
+        declaration.get("module_version"),
+        distribution.get("sha256"),
+    ):
+        return None
+    return declaration.get("installation", item.get("installation")) or _shipped_guidance().get(
+        identity
     )
 
 

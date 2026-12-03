@@ -817,13 +817,11 @@ class WebService:
     def catalog(self):
         result = []
         packages = {(p["module_id"], p["version"]): p for p in self.plugins.discover()}
-        # This shipped catalog is trusted framework data; package authors and ID
+        # Shipped catalogs are trusted framework data; package authors and ID
         # prefixes cannot grant the official publisher label.
-        official = self.official._decode(
-            Path(__file__).parents[1].joinpath("official-catalog.json").read_bytes()
-        )
         official_items = {
             (p["module_id"], p["version"], p["sha256"]): p
+            for official in self.official.shipped()
             for p in official["modules"]
             if p.get("declaration") and official.get("repository_id") == 1418766723
         }

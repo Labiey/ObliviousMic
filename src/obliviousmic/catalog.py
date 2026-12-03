@@ -41,7 +41,12 @@ OFFICIAL_MODULE_IDS = frozenset(
     )
 )
 CATALOG_URL = (
-    "https://raw.githubusercontent.com/" + OFFICIAL_REPOSITORY + "/main/catalog/index.json"
+    "https://raw.githubusercontent.com/" + OFFICIAL_REPOSITORY + "/main/catalog/v2/index.json"
+)
+SHIPPED_CATALOGS = (
+    "official-catalog.json",
+    "official-catalog-v0.3.2.json",
+    "official-catalog-legacy.json",
 )
 
 
@@ -61,7 +66,14 @@ class OfficialCatalog:
         return self._decode(data)
 
     def bundled(self):
-        return self._decode(Path(__file__).with_name("official-catalog.json").read_bytes())
+        return self._decode(Path(__file__).with_name(SHIPPED_CATALOGS[0]).read_bytes())
+
+    @classmethod
+    def shipped(cls):
+        for filename in SHIPPED_CATALOGS:
+            path = Path(__file__).with_name(filename)
+            if path.is_file():
+                yield cls._decode(path.read_bytes())
 
     @staticmethod
     def _decode(data):
@@ -161,9 +173,12 @@ class OfficialCatalog:
                 None,
             )
 
-        snapshot = Path(__file__).with_name("official-catalog.json")
-        known = snapshot.exists() and matching(self._decode(snapshot.read_bytes()))
-        item = known or matching(self.read())
+        for snapshot in self.shipped():
+            item = matching(snapshot)
+            if item:
+                break
+        else:
+            item = matching(self.read())
         if not item:
             raise ValueError("local official bundle differs from verified catalog")
         if item.get("declaration"):

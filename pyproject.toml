@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "obliviousmic"
-version = "0.3.2"
+version = "0.3.3"
 description = "Local modular audio framework, multilingual WebUI and foreign runtimes"
 readme = "README.md"
 license = "Apache-2.0"
@@ -28,7 +28,7 @@ dev = ["pytest>=8,<10", "ruff>=0.11,<1", "scipy>=1.10,<2", "httpx>=0.28,<1"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-obliviousmic = ["official-catalog.json", "schemas/*.json", "sdk/*.h", "plugins/*/*.json", "plugins/*/LICENSE.txt", "web/health_assets/*", "web/static/*", "web/static/assets/*", "web/themes/*/*.json", "web/themes/*/*.css", "web/themes/*/LICENSE", "web/themes/*/NOTICE", "web/themes/*/assets/*"]
+obliviousmic = ["official-catalog.json", "official-catalog-v0.3.2.json", "official-catalog-legacy.json", "schemas/*.json", "sdk/*.h", "plugins/*/*.json", "plugins/*/LICENSE.txt", "web/health_assets/*", "web/static/*", "web/static/assets/*", "web/themes/*/*.json", "web/themes/*/*.css", "web/themes/*/LICENSE", "web/themes/*/NOTICE", "web/themes/*/assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

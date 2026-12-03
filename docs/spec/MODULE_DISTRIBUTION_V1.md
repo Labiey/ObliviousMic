@@ -22,6 +22,8 @@
 
 `POST /api/v1/modules/{id}/setup/prepare` 为缺失的可下载公共资源提交准备任务。`POST /api/v1/modules/{id}/setup/import` 接受声明允许导入的 `role`、上传的 `file_id` 和 `authorized: true`。任务完成后释放上传副本。模块或安装包内的模型许可证及来源说明随对应模块提供。
 
+ObliviousMic 0.3.3 使用新版官方目录 `catalog/v2/index.json`。0.3.2 继续读取 `catalog/index.json`。本体随包保留已验证的旧版官方安装包摘要，支持在 0.3.3 中导入这些旧安装包。
+
 ## Python 环境与 wheel
 
 `runtime.python.requires_python` 声明 PEP 440 版本范围。Python 模块与默认的 Python worker 使用

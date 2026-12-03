@@ -147,6 +147,26 @@ def test_licensed_weight_size_and_offline_verified_local_package(tmp_path, monke
         host.read()
 
 
+def test_legacy_official_installer_remains_trusted_offline(tmp_path, monkeypatch):
+    host, job, item, _ = environment(tmp_path, full_binding=True)
+    installer = tmp_path / "previous.obmic.zip"
+    installer.write_bytes(host.opener(SimpleNamespace(full_url=item["download_url"])).read())
+    current = {
+        "catalog_version": 1,
+        "repository": "Labiey/ObliviousMic-Modules",
+        "repository_id": 1418766723,
+        "modules": [],
+    }
+    (tmp_path / "official-catalog.json").write_text(json.dumps(current), "utf-8")
+    (tmp_path / "official-catalog-legacy.json").write_text(
+        json.dumps({**current, "modules": [item]}), "utf-8"
+    )
+    monkeypatch.setattr(catalog_module, "__file__", str(tmp_path / "catalog.py"))
+    host.opener = lambda *_args, **_kwargs: pytest.fail("legacy import must work offline")
+
+    assert host.install_local(installer, job, trusted=True) == {"installed": True}
+
+
 @pytest.mark.parametrize("name", ["asr", "asr_api", "tts", "subtitles", "translate", "denoise"])
 def test_new_official_module_names_still_use_verified_repository_metadata(tmp_path, name):
     host, _, item, _ = environment(tmp_path)
