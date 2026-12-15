@@ -1,55 +1,64 @@
-# ObliviousMic
+<p align="center">
+  English · <a href="README.md">简体中文</a>
+</p>
 
-English · [简体中文](README.md)
+<p align="center">
+  <img src="frontend/public/favicon.svg" width="72" height="72" alt="ObliviousMic logo">
+</p>
 
-A local, modular audio workbench. Connect microphones, application audio, denoising, voiceprint gating, speech recognition, translation, text-to-speech and multiple outputs in a processing graph.
-The WebUI supports English, Simplified Chinese and Japanese, with installable ZIP themes. The framework and basic processing modules use Apache-2.0; optional modules are distributed through the [official module repository](https://github.com/Labiey/ObliviousMic-Modules).
+<h1 align="center">ObliviousMic</h1>
 
-The current stable version is **0.3.3**.
+<p align="center"><strong>A local audio workbench for Windows</strong></p>
+
+<p align="center">
+  Connect microphones, application audio, speech processing modules, and output devices in one processing graph.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Labiey/ObliviousMic/releases"><strong>Download a release</strong></a> ·
+  <a href="#install-and-run">Quick start</a> ·
+  <a href="#modules-and-extra-dependencies">Browse modules</a> ·
+  <a href="#diagnostics">Diagnostics</a> ·
+  <a href="#development-and-verification">Development</a>
+</p>
+
+<p align="center">
+  <code>Windows 10 / 11 x64</code> · <code>Python 3.11–3.15</code> · <a href="LICENSE">Apache-2.0</a>
+</p>
+
+<p align="center">
+  <a href="docs/media/webui-overview.png">
+    <img src="docs/media/webui-overview.png" width="960" alt="Layered preview of the ObliviousMic processing graph, module library, and home page">
+  </a>
+  <br>
+  <sub>WebUI preview · Processing graph, module library, and home</sub>
+</p>
+
+## Features
+
+| Feature | What you can do |
+| --- | --- |
+| **Visual audio routing** | Route, split, and mix microphone audio, application audio, files, and text streams on the canvas. See sample rates at audio ports and select a resampling connection for conversion details. |
+| **Live audio workbench** | Adjust supported module parameters during an active session with sliders, knobs, or numeric inputs. Apply changes for the session or save them for later. |
+| **Speech processing and text streams** | Combine denoising, speaker-based gating, recognition, translation, captions, and speech synthesis. Choose local models or configure online services for your graph. |
+| **Modules, themes, and diagnostics** | Install extensions from the module library, switch between Chinese, English, and Japanese, and install ZIP themes. View installation progress, failing nodes, and previous logs in task history and diagnostics. |
+
+### Example processing graphs
+
+| Use case | Example graph |
+| --- | --- |
+| Voice for games and meetings | Microphone → Denoising → Loudness Normalization → Audio Device Output |
+| Live stream mixing | Microphone and application audio → Audio Merge → Audio Device Output or Audio File Output |
+| Bilingual captions | Microphone → Speech Recognition → Text Translation → Floating Captions |
+| Text to speech | Text Input → Online Text-to-Speech → Audio Device Output |
 
 ## Install and run
 
-The primary target is **64-bit Windows 10/11**, with standard CPython **3.11–3.15** for the framework. Local AI models currently require **3.11–3.14**; Python 3.12 x64 is a useful starting point on a new computer. Application audio capture requires Windows build 20348 or later. Hotkeys, overlays and audio devices depend on the host system. Declared support does not mean every platform combination has been tested.
+We recommend **64-bit Windows 10 or 11 with Python 3.12 x64**. The framework supports CPython 3.11–3.15. Use Python 3.11–3.14 for local AI models. Application audio capture requires Windows build 20348 or later.
 
-### Install from source
+### Install a release wheel
 
-Extract the source into a writable directory such as `C:\ObliviousMic`. Open PowerShell in the project directory containing `pyproject.toml`:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -e ".[web,devices,loudness,models,speech,translation]"
-.\.venv\Scripts\python.exe -m pip check
-```
-
-Create a new environment on each computer; do not copy a developer's `.venv`. These commands do not require environment activation or a PowerShell execution-policy change.
-The selected extras provide the WebUI, device access, Loudness, ONNX support, the `speech` dependencies for Whisper and the `translation` dependencies for text translation. They **do not install optional modules**; install the corresponding packages from the module library afterward.
-
-For a basic installation on Python 3.15, use `.[web,devices,loudness,translation]` or the same extras on the wheel. For local inference, use the Python version and dependencies specified by the module.
-
-Git source does not include the compiled WebUI. Install Node.js 22.12+ and build it:
-
-```powershell
-Push-Location frontend
-npm ci
-npm run build
-Pop-Location
-```
-
-The output should include `src/obliviousmic/web/static/index.html`. Skip this step only for a source test ZIP explicitly supplied with a prebuilt WebUI.
-
-Start the service:
-
-```powershell
-.\.venv\Scripts\python.exe -m obliviousmic serve
-```
-
-Open the address printed in the terminal, normally [http://127.0.0.1:8765/](http://127.0.0.1:8765/). Keep the terminal running; press Ctrl+C to exit. Subsequent launches only require the last command.
-Personal `start.cmd` scripts are not distributed with the source; an existing local launcher can still be used.
-
-### Install a wheel
-
-The wheel includes the compiled WebUI. Download the wheel and run these commands in the directory containing it. [GitHub Releases](https://github.com/Labiey/ObliviousMic/releases)
+Download the `.whl` file and open PowerShell in the download folder. Replace the example filename with the one you downloaded. The wheel includes the built WebUI. [Download a release](https://github.com/Labiey/ObliviousMic/releases)
 
 ```powershell
 py -3.12 -m venv .venv
@@ -59,105 +68,141 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m obliviousmic serve
 ```
 
-Both methods need an internet connection to install Python dependencies. The framework wheel does not include Python, personal data, keys, optional module packages or model weights. It is not an offline installer.
+### Install from source
 
-### Startup options
+Install Node.js **22.12+**. Extract the source to a writable folder, then open PowerShell in the folder containing `pyproject.toml` to install dependencies and build the WebUI.
 
-| Option | Purpose |
-| --- | --- |
-| `--data-dir PATH` | Set the data directory. Defaults to `./data` in the working directory at launch. |
-| `--port 8766` | Change the port; use the address printed by the service |
-| `--token` | Enable optional access-token authentication; the default is token-free, local-only access |
-| `--token YOUR_TOKEN` | Supply a specific token; never commit a real token |
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -e ".[web,devices,loudness,models,speech,translation]"
+.\.venv\Scripts\python.exe -m pip check
 
-Place these options after `serve`. Do not run two processes against the same data directory.
-For all options, run `.\.venv\Scripts\python.exe -m obliviousmic serve --help`.
+Push-Location frontend
+npm ci
+npm run build
+Pop-Location
+
+.\.venv\Scripts\python.exe -m obliviousmic serve
+```
+
+By default, the WebUI listens on the local machine. Open the address printed in the terminal, usually [127.0.0.1:8765](http://127.0.0.1:8765/). Leave the terminal running and press `Ctrl+C` to stop it. To start it again, run the last command.
+
+The extras above cover built-in processing, audio device access, and common model runtimes. Install optional modules from the WebUI's module library. A typical first installation needs internet access to download Python dependencies.
+
+<details>
+<summary>Python 3.15, optional dependencies, and startup options</summary>
+
+- For Python 3.15, use `py -3.15 -m venv .venv` and the extras `[web,devices,loudness,translation]`. Follow the Python 3.12 instructions above for local inference modules.
+- In a source checkout, use `pip install -e ".[speech,translation]"` to install the reference dependencies for Whisper and translation, or `pip install -e ".[openvino]"` for the optional inference backend. With a wheel, append the corresponding extras to the same wheel path.
+- Floating captions require Python/Tk. Run `-m tkinter` with the virtual environment's Python to check that Tk is available.
+- Use `serve --data-dir <path>` to select the data directory and `serve --port 8766` to change the WebUI port. Use `serve --token` to enable an access token or `serve --token YOUR_TOKEN` to supply one.
+- Run `.\.venv\Scripts\python.exe -m obliviousmic serve --help` for all options. Give each concurrently running instance its own data directory.
+
+</details>
 
 ## First audio session
 
-1. Allow this virtual environment's Python to access the microphone in Windows privacy settings and any security-software prompt.
-2. A fresh installation or a new graph starts with **`capture_1 → device_sink_1`**, without an automatic Loudness node. Add modules and connections as needed.
-3. **Save current configuration** persists edits. **Validate and apply** prepares models and switches main; a failed application leaves the previous applied route in place.
-4. Select local devices under the applied graph's inputs and outputs on Home, then start the endpoint session. Successful graph application does not mean the audio devices have opened.
-5. Watch input/output levels, voiceprint confidence, node timings and drop/underrun counters. Stop devices before changing the route. Refresh the audio device list after connecting or disconnecting devices.
+1. In Windows privacy settings, allow Python to access the microphone.
+2. Open **Processing graph**. The default route is **Microphone Input → Audio Device Output**. Add modules from the panel on the right and connect their ports.
+3. Click **Validate and apply** to prepare the modules and switch to the new route. To keep editing, click **Save current configuration** to save a draft.
+4. On **Home**, choose your devices under **Applied graph inputs and outputs**, then click **Start endpoint session**. Use headphones for a first listen and watch levels and runtime metrics on the home page.
 
-Only WASAPI devices are shown by default; enable the full list in Settings & support if needed. Device IDs, names, rates and channel counts may differ between computers and must be selected again.
+Once the session is running, open **Live audio workbench** to adjust supported parameters. **Switch live parameters now** applies changes to the current session. **Save current settings** writes them to the graph or the associated parameter table.
 
-To use processed audio as a game/chat microphone, you can install [VB-CABLE](https://vb-audio.com/Cable/): select **CABLE Input** as the ObliviousMic output and **CABLE Output** as the game's microphone. Use headphones for initial tests to avoid feedback.
+To route audio to a game or voice chat app with VB-CABLE, select **CABLE Input** as the output in ObliviousMic and **CABLE Output** as the microphone in the other app. [VB-CABLE](https://vb-audio.com/Cable/) · [Audio device guide](docs/guides/AUDIO_DEVICES_ZH_CN.md) · [Application audio capture](docs/guides/APPLICATION_AUDIO_ZH_CN.md)
 
 ## Modules and extra dependencies
 
-Built-in processors include audio delay, gating, mixing, volume control and loudness normalization. Input and output nodes support devices, files, text, application audio and the hotkey soundboard.
+Built-in modules include **Audio Delay**, **Audio Gate**, **Audio Merge**, **Volume Control**, and **Loudness Normalization**. One audio output can feed multiple inputs. To mix multiple signals, route them into Audio Merge.
 
-Search **Module library → Install new modules**, or import an `.obmic.zip` installer from the [official Releases](https://github.com/Labiey/ObliviousMic-Modules/releases). Installation checks the declaration, source, package size and SHA-256.
+Search for and install extensions under **Module library → Install new modules**, or import an official `.obmic.zip` package. Downloads and installations run in the background while you edit the graph. Installation verifies the package declaration and SHA-256 checksum. [Official module repository](https://github.com/Labiey/ObliviousMic-Modules) · [Module packages](https://github.com/Labiey/ObliviousMic-Modules/releases)
 
-Packages that declare `requirements.txt` can install missing Python wheels automatically. A complete wheelhouse supports offline dependency installation. The host and modules share installed dependencies, with any version conflicts shown in the install job. For legacy packages, follow the module's instructions and restart the backend after manually installing dependencies. See the [official module repository](https://github.com/Labiey/ObliviousMic-Modules) or the module author's documentation for service settings and model preparation.
+| Module | First use |
+| --- | --- |
+| General Speech Denoising · DPDFNet | Includes lightweight and enhanced models. Select a mode after installation. |
+| Speaker Recognition · CAM++ | Includes a public speaker model. Enroll your voice once to control the gate in a processing graph. |
+| Target Speaker Separation · BSRNN | Provide a compatible ONNX template you have permission to use, then enroll your voice and initialize the model. |
+| Speech Recognition · Whisper | Uses the `speech` dependencies and the bundled Whisper Small resources. |
+| Online Speech Recognition | Configure an OpenAI-compatible service, Azure Speech, or Alibaba Cloud Model Studio. |
+| Text Translation | Use the default engine without an API key or configure another supported translation service. |
+| Online Text-to-Speech | Configure Alibaba Cloud Model Studio, Azure Speech, or DeepSeek. |
+| Floating Captions | Check that Python/Tk is available, then connect a text stream to the caption module. |
 
-Install the framework's `models`, `speech`, `translation` or `openvino` extras as needed. For example, from a source checkout run `.\.venv\Scripts\python.exe -m pip install -e ".[openvino]"`. Wheel users can append the corresponding extras to their wheel path, such as `.\obliviousmic-0.3.3-py3-none-any.whl[openvino]`.
+The official catalog in the WebUI shows module versions. For modules that declare `requirements.txt`, the installer can fetch missing Python wheels. If the package includes all compatible wheels, it can install dependencies offline. The installation task reports shared dependency version conflicts. For older packages, install dependencies as directed by the author and restart the backend before installing the module. [Module discovery and installation](docs/guides/PACKAGE_DISCOVERY_ZH_CN.md) · [Module distribution](docs/spec/MODULE_DISTRIBUTION_V1.md)
 
-The [module and graph guide](docs/guides/MODULES_ZH_CN.md) covers built-in nodes and examples. The [discovery and installation guide](docs/guides/PACKAGE_DISCOVERY_ZH_CN.md) explains badges and source checks. Both guides are in Chinese.
+## How graphs, parameters, and models are saved
 
-## Graphs, parameter tables and models
+Processing graphs store nodes, connections, and references to parameter tables. Nodes using the same table share its settings. Create a separate table for different settings. Manage voice enrollment, model profile selection, and integrity checks within each module. [Parameter tables and model profiles](docs/spec/VOICE_IDENTITIES_AND_PRESETS.md)
 
-Configuration has two parts: **processing graphs** and **module parameter tables**. Model profiles are managed inside their module editor, without a separate global-configuration page.
-Each module retains at least one editable table. New tables start from the module's declared defaults. Nodes linked to the same table share parameters; create separate tables for different settings.
+After installing a newer module version, use **Update this node** on an older node in the graph, then check its ports and parameters before validating and applying. [Module upgrades and recovery](docs/guides/UPGRADE_ZH_CN.md)
 
-- **Save settings** persists a table. Supported hot parameters can also be saved and applied live to matching nodes in the active graph.
-- **Save current configuration** persists graph structure, table references and route settings. **Validate and apply** makes the new route effective. Each graph stores preview and main, rather than an accumulating revision history.
-- Model profiles are shared across code versions of the same module. Prepare, select and check resources in the module editor. Each module guide explains the assets or services it requires.
-- Installing a new module version does not automatically change graph pins. Explicitly update a node, inspect settings and ports, then validate and apply. Old-version cleanup removes unreferenced code while keeping shared models and valid tables.
+<details>
+<summary>Data directory layout</summary>
 
-These paths are relative to the data directory. It defaults to `./data` in the working directory at launch. Use `--data-dir` to select a different directory.
+The default data root is `.\data` under the working directory at startup. Use `--data-dir` to select a different folder.
 
 | Path | Contents |
 | --- | --- |
-| `graphs/index.json`, `state/active_graph.json` | Named graph index and current selection |
-| `graphs/<graph ID>/preview.json`, `graphs/<graph ID>/state/main.json` | Saved and applied configuration |
-| `graphs/<graph ID>/state/endpoint_device_routes.json` | Device selections for named endpoints |
-| `modules/<module ID>/presets/` | Module parameter tables and local private settings |
-| `modules/<module ID>/resources/`, `profiles/`, `assets/` | Managed models, profile metadata and asset caches, separate from code versions |
-| `plugins-data/`, `themes-data/` | Installed module/theme code and theme settings |
-| `tmp/` | Runtime temporary files for the backend and its workers |
-| `logs/` | A diagnostic log for each backend launch with the startup time in its filename, such as `backend-2026-11-19_20-15-32.123456.log` |
+| `graphs/index.json`, `state/active_graph.json` | Named graphs and the current selection |
+| `graphs/<graph ID>/preview.json`, `graphs/<graph ID>/state/main.json` | Saved draft and applied configuration |
+| `graphs/<graph ID>/state/endpoint_device_routes.json` | Device bindings for inputs and outputs |
+| `modules/<module ID>/presets/` | Module parameter tables |
+| `modules/<module ID>/resources/`, `profiles/`, `assets/` | Managed models, profiles, and assets |
+| `plugins-data/`, `themes-data/` | Installed modules and themes |
+| `logs/`, `tmp/` | Per-startup diagnostic logs and temporary files |
 
-The data directory contains private settings and local state. To update, stop the backend, retain a complete data copy and its matching program if you need a recovery point, and then install the new program and dependencies. Start it with the existing data directory, review device and module bindings, then validate and apply the graph. To roll back, start the matching older program with the complete pre-upgrade copy. See [Update and recovery](docs/guides/UPGRADE_ZH_CN.md) (Chinese).
+</details>
 
-## Troubleshooting
+## Diagnostics
 
-- **`webui_not_built`**: Build the frontend for a source installation or use a wheel with the UI included.
-- **Validation succeeds, device startup fails**: Check local device selections, permission/security prompts, rates and channels. Read the timestamped task record; graph preparation and device startup are separate operations.
-- **A running graph stops**. Open [Diagnostics](http://127.0.0.1:8765/health) for current status, the failing node and the error code. Open a full log from **Log history**. The backend writes to `./data/logs` by default and prints the current log path at startup. It keeps 20 logs by default, including the current session. Change this limit under **Settings & support** to control how many logs are kept. Logs omit request contents, audio and raw third-party exception messages.
-- **Download certificate errors**: Windows downloads use the native certificate store through `truststore`. Check dependencies, system trust, proxy and security-software settings; do not disable TLS verification.
-- **Real-time processing falls behind**. Check node timings, input queues and device underruns. Follow the module guide when changing the backend or thread count, and recheck your own route afterward.
+Open **Settings & support → Runtime diagnostics and logs** or visit [local /health](http://127.0.0.1:8765/health) to see runtime status, failing nodes, error codes, and previous logs. Logs are written to `.\data\logs` by default. The app keeps 20 logs unless you change the retention setting.
+
+| Issue | Where to check |
+| --- | --- |
+| Page shows `webui_not_built` | Run `npm ci` and `npm run build` in `frontend`, or install a release wheel with the built WebUI. |
+| Graph applied, endpoint session fails to start | Check your device selection and microphone permissions, then open task history. Refresh the device list after plugging or unplugging a device. |
+| Port already in use | Add `--port 8766` after `serve` in the startup command, then open the new address printed in the terminal. |
+| Session stops or audio stutters | Look for failing nodes at `/health` and check node processing times, dropped frames, and underruns on the home page. |
+| Module installation fails | Look in task history for missing dependencies, version conflicts, or download errors, then follow the module repository's instructions. |
+
+[Device hot-plugging and stable bindings](docs/guides/DEVICE_BINDINGS_ZH_CN.md) · [Theme authoring](docs/guides/WEBUI_THEMES_ZH_CN.md)
 
 ## Development and verification
+
+The current stable release is **0.3.3**. CI runs the framework tests, builds the WebUI, and checks the release packages. [Verification workflow](.github/workflows/verify.yml)
+
+| Area | Reference |
+| --- | --- |
+| Modules and third-party runtimes | [Module API](docs/spec/MODULE_API_V1.md) · [Cross-language SDK](docs/spec/FOREIGN_RUNTIME_V1.md) |
+| Processing graphs and text streams | [Graph schema](docs/spec/GRAPH_SCHEMA_V1.md) · [Text streams](docs/spec/TEXT_STREAM_V1.md) |
+| WebUI and themes | [Web control API](docs/spec/WEB_CONTROL_V1.md) · [Theme packages](docs/spec/WEBUI_THEMES_V1.md) |
+
+<details>
+<summary>Testing, packaging, and recovery verification</summary>
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -e ".[dev,web,devices,loudness,models]" ziglang
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m ruff check src tests tools examples/modules
 .\.venv\Scripts\python.exe -m ruff format --check src tests tools examples/modules
+
 Push-Location frontend
 npm test
 npm run build
 Pop-Location
+
 .\.venv\Scripts\python.exe -m pip wheel . --no-deps --wheel-dir dist
 .\.venv\Scripts\python.exe tools/audit_wheel.py dist/obliviousmic-0.3.3-py3-none-any.whl
 .\.venv\Scripts\python.exe tools/verify_release.py --candidate dist/obliviousmic-0.3.3-py3-none-any.whl --output TMPS/release-verification.json
 ```
 
-Build the WebUI before creating a wheel. `setup.py` clears the previous package build directory, and `tools/audit_wheel.py` checks the packaged assets against the WebUI entry point.
-CI runs automated tests, the frontend build and package checks. Device acceptance can be tested separately on the target audio routes. See the [verification workflow](.github/workflows/verify.yml).
-Device selections use stable identities. A missing endpoint never falls back to another device occupying its old index. Existing numeric selections must be selected again once after upgrading; subsequent reordering preserves the binding. See the [device binding guide](docs/guides/DEVICE_BINDINGS_ZH_CN.md) (Chinese).
-The release verifier installs the wheel and its dependencies in two isolated environments, then checks current-format installation, restart, update and complete-data recovery. Pass `--previous <wheel-path>` for a current-format baseline. The report records whether the baseline and candidate are distinct wheels.
+Build the WebUI before packaging and use a clean build directory. To test an upgrade across versions, select the baseline with `--previous <old wheel path>`.
 
-For frontend development, run `npm run dev` and add `serve --dev-origin http://127.0.0.1:5173` to the backend command.
-Runtime options include PythonAdapter, Native C ABI and shared-memory Process Runtime. Process separation detects failures; it is not an OS permissions sandbox.
+For frontend development, run `npm run dev` and start the backend with `serve --dev-origin http://127.0.0.1:5173`.
 
-See the [Module API](docs/spec/MODULE_API_V1.md), [Graph](docs/spec/GRAPH_SCHEMA_V1.md), [Foreign runtimes](docs/spec/FOREIGN_RUNTIME_V1.md), [package declarations](docs/spec/PACKAGE_DECLARATIONS_V1.md) and [themes](docs/spec/WEBUI_THEMES_V1.md) specifications.
+</details>
 
 ## Licensing
 
-The original framework, built-in processor and theme code use Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The [Masquerade theme NOTICE](src/obliviousmic/web/themes/obmic-masquerade/NOTICE) records the source, credit and rights information for the score decoration and preview.
-Optional modules, models and third-party dependencies retain their own licenses; for example, the translation module declares GPL-3.0-only. The framework license does not override those terms.
-Personal recordings, baked models, credentials, logs and local temporary files are not release contents.
+The framework, built-in modules, and built-in theme code use Apache-2.0. Optional modules, models, and dependencies follow their own licenses. For example, the text translation module uses GPL-3.0-only. [LICENSE](LICENSE) · [NOTICE](NOTICE) · [Masquerade theme attribution](src/obliviousmic/web/themes/obmic-masquerade/NOTICE)
