@@ -690,23 +690,23 @@ class WebService:
         with self.control_lock:
             installed = self.plugins.discover()
             newest = {}
-            for record in installed:
-                key = record["module_id"]
-                newest[key] = max(newest.get(key, Version("0.0.0")), Version(record["version"]))
+            for module in installed:
+                key = module["module_id"]
+                newest[key] = max(newest.get(key, Version("0.0.0")), Version(module["version"]))
             # Include saved previews of inactive graphs, not only applied main snapshots.
             for entry in self.workspaces.list():
                 for node in self.workspaces.load(entry["profile_id"])["graph"]["nodes"]:
                     if node.get("module_version"):
                         protected.add((node["type"], node["module_version"]))
             result = {"removed": [], "skipped": [], "failed": []}
-            for record in installed:
-                key, version = record["module_id"], record["version"]
+            for module in installed:
+                key, version = module["module_id"], module["version"]
                 if Version(version) == newest[key]:
                     continue
                 row = {"module_id": key, "version": version}
                 reason = (
                     "active"
-                    if record["active"]
+                    if module["active"]
                     else "referenced"
                     if (key, version) in protected
                     else "busy"
